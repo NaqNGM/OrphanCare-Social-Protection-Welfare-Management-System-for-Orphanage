@@ -1,23 +1,20 @@
 <?php
 
-if (isset($success_msg)) {
-    foreach ($success_msg as $success_msg) {
-        echo '<script>swal("' . $success_msg . '","","success.msg");</script>';
-    }
-}
+function show_alert($title, $message, $type, $url = null)
+{
 
-if (isset($warning_msg)) {
-    foreach ($warning_msg as $warning_msg) {
-        echo '<script>swal("' . $warning_msg . '","","warning.msg");</script>';
-    }
-}
-if (isset($info_msg)) {
-    foreach ($info_msg as $info_msg) {
-        echo '<script>swal("' . $info_msg . '","","$info_msg");</script>';
-    }
-}
-if (isset($error_msg)) {
-    foreach ($error_msg as $error_msg) {
-        echo '<script>swal("' . $error_msg . '","","$error_msg");</script>';
+
+    if ($url !== null) {
+        echo '<script>swal('
+            . json_encode($title, JSON_HEX_TAG) . ', '
+            . json_encode($message, JSON_HEX_TAG) . ', '
+            . json_encode($type, JSON_HEX_TAG) . ')
+        .then(function () {
+            window.location.href = ' . json_encode($url, JSON_HEX_TAG) . ';
+            });</script>';
+    } else {
+        echo '<script>swal(' . json_encode($title, JSON_HEX_TAG) . ', '
+            . json_encode($message, JSON_HEX_TAG) . ', '
+            . json_encode($type, JSON_HEX_TAG) . ');</script>';
     }
 }
