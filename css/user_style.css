@@ -1,0 +1,22 @@
+.header {
+    background-color: #19194e;
+}
+.header #navbarMenu a:hover {
+    color: #ffc107!important;
+}
+.header #navbarMenu a {
+    transition: color 0.3s ease;
+}
+.footer {
+    background-color: #19194e;
+}
+.footer a:hover {
+    color: #ffc107!important;
+    transition: color 0.3s ease;
+}
+.donation-hero {
+    background-color: #252078;
+}
+.donation-payment {
+    background-color: #f6f5ef;
+}
