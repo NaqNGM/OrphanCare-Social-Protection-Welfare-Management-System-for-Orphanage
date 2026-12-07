@@ -165,8 +165,7 @@ Universiti Teknikal Malaysia Melaka (UTeM)
 - main: Stable and tested version of the system.
 - develop: Integration and testing branch.
 - feature/database: Database development.
-- feature/ui-shell: User interface development.
-- feature/<module-name>: Individual module development.
+- feature/userinterface: User interface development.
 - fix/<issue>: Bug fixes.
 
 All changes to the main branch must go through a 
