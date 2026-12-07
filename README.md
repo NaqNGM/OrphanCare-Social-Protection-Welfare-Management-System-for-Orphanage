@@ -159,3 +159,15 @@ Universiti Teknikal Malaysia Melaka (UTeM)
 ---
 
 *OrphanCare – Improving Welfare Management Through Technology.*
+
+## Git Branching Strategy
+
+- main: Stable and tested version of the system.
+- develop: Integration and testing branch.
+- feature/database: Database development.
+- feature/ui-shell: User interface development.
+- feature/<module-name>: Individual module development.
+- fix/<issue>: Bug fixes.
+
+All changes to the main branch must go through a 
+pull request with at least one peer approval.
