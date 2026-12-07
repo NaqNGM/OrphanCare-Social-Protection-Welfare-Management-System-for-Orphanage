@@ -1,0 +1,26 @@
+# Sensitive configuration files
+.env
+.env.*
+!.env.example
+config.local.php
+billplz_config.php
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Temporary files and logs
+*.log
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE settings
+.vscode/
+.idea/
+
+# Sensitive uploaded documents
+/uploads/
