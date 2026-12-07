@@ -140,13 +140,18 @@ OrphanCare supports SDG 1, particularly Target 1.3, by contributing towards impr
 
 Universiti Teknikal Malaysia Melaka (UTeM)
 
-| No. | Team Member |
+| No. | Team Member | Role |
+|---|---|---|
+| 1 | Ulfah | Project Manager |
+| 2 | Anis | Lead Systems Analyst |
+| 3 | Naqiuddin | Lead Developer |
+| 4 | Alia | UI/UX Designer / Database Engineer |
+| 5 | Aqilah | QA & DevOps Engineer |
+
+## Team Roles
+
+| Member | Role |
 |---|---|
-| 1 | Alia Najwa |
-| 2 | Anis Athirah |
-| 3 | Naqiuddin Hadif |
-| 4 | Nur Aqilah |
-| 5 | Ulfah Umairah |
 
 ## Project Supervisor
 
@@ -156,10 +161,6 @@ Universiti Teknikal Malaysia Melaka (UTeM)
 
 <PRIVATE_STATUS> In Development
 
----
-
-*OrphanCare – Improving Welfare Management Through Technology.*
-
 ## Git Branching Strategy
 
 - main: Stable and tested version of the system.
@@ -168,5 +169,34 @@ Universiti Teknikal Malaysia Melaka (UTeM)
 - feature/userinterface: User interface development.
 - fix/<issue>: Bug fixes.
 
-All changes to the main branch must go through a 
+All changes to the main branch must go through a
 pull request with at least one peer approval.
+
+## RACI Matrix
+
+| Activity | Ulfah | Anis | Naqiuddin | Alia | Aqilah |
+|---|---|---|---|---|---|
+| Project Planning & Management | A/R | C | C | I | I |
+| Requirements Analysis | C | A/R | C | C | I |
+| System Architecture | I | R | A/R | C | C |
+| UI/UX Design | I | C | C | A/R | I |
+| Database Design & Development | I | C | C | A/R | C |
+| Front-end Development | I | C | A/R | C | C |
+| Back-end Development | I | C | A/R | C | C |
+| System Integration | I | C | A/R | C | R |
+| Software Testing & Quality Assurance | I | C | R | C | A/R |
+| Git Repository & Deployment | I | I | R | I | A/R |
+| Project Documentation | A | R | R | R | R |
+
+- R: Responsible
+- A: Accountable
+- C: Consulted
+- I: Informed
+- A/R: Accountable and Responsible
+
+---
+
+*OrphanCare – Improving Welfare Management Through Technology.*
+
+
+
