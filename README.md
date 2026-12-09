@@ -115,7 +115,6 @@ OrphanCare/
 ├── documents/            # Uploaded documents
 ├── database/           # Database SQL files
 │
-├── sourcecode           # Coding folder
 └── README.md            # Project documentation
 
 ---
