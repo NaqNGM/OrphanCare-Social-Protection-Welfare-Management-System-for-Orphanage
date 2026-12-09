@@ -112,10 +112,11 @@ OrphanCare/
 ├── assets/             # Images, icons and other assets
 ├── css/                # Stylesheets
 ├── js/                 # JavaScript files
-├── documents/            # Uploaded documents
+├── documents/          # Uploaded documents
 ├── database/           # Database SQL files
 │
-└── README.md            # Project documentation
+├── sourcecode/         # .html folder
+└── README.md           # Project documentation
 
 ---
 
