@@ -37,9 +37,3 @@ function require_role($role)
         redirect("/OrphanCare/home.php");
     }
 }
-    
-    session_start();
-
-    if(!isset($_SESSION['user_id']))
-
-?>

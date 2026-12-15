@@ -12,7 +12,7 @@ function unique_id()
 }
 
 function redirect($url) {
-    header("Location: . $url");
+    header("Location: " . $url);
     exit();
 }
 
