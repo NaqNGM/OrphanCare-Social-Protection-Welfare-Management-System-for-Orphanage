@@ -467,3 +467,144 @@ body.sd-body { margin: 0; padding: 0; background: #eee; }
     .sd-main { padding: 24px 16px; }
 }
 /* ===== END OF STAFF SIDEBAR ===== */
+
+/* ===== STAFF NOTIFICATIONS ===== */
+.sd.nt .sd-nav a.active { background: #fff; }
+.sd.nt .sd-user span { color: #b8c4d3; }
+
+.sd.nt .sd-main { padding: 54px 65px 40px 64px; color: #1f2937; font-family: Arial, Helvetica, sans-serif; }
+.nt h1, .nt h2, .nt h3, .nt h4, .nt p { margin: 0; font-family: Arial, Helvetica, sans-serif; }
+.sd.nt h1 { font-size: 26px; line-height: 28px; }
+.sd.nt h2 { font-size: 18px; }
+
+/* Filters */
+.nt-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin: 54px 0 24px; }
+
+.sd .nt-filters input,
+.sd .nt-filters select {
+    width: 238px;
+    height: 44px;
+    margin: 0;
+    padding: 0 15px;
+    border: 1px solid #d3dce8;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #1f2937;
+    font: 14px Arial, Helvetica, sans-serif;
+}
+
+.sd .nt-filters input { flex: 0 1 450px; width: 450px; }
+
+.sd .nt-filters select {
+    appearance: none;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Cpath d='M2 2l3 4 3-4' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat right 18px center;
+}
+
+#results { margin-left: 8px; color: #526079; font-size: 14px; }
+
+/* Cards */
+.nt-grid { display: grid; grid-template-columns: minmax(0, 655fr) minmax(0, 371fr); gap: 25px; align-items: start; }
+.nt-card { overflow: hidden; border: 1px solid #dbe3ef; border-radius: 12px; background: #fff; }
+
+.nt-head { padding: 20px 19px 21px; }
+.nt-head p { margin-top: 8px; color: #526079; font-size: 13px; }
+
+/* Rows */
+.sd .nt-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 154fr 264fr 114fr 84fr;
+    align-items: start;
+    width: 100%;
+    height: 72px;
+    margin: 0;
+    padding: 15px 19px 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #1f2937;
+    font: 14px Arial, Helvetica, sans-serif;
+    text-align: left;
+}
+
+.sd .nt-row[hidden] { display: none; }
+
+.sd .nt-columns {
+    align-items: center;
+    height: 40px;
+    padding-top: 0;
+    background: #f8f9fc;
+    color: #526079;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sd .nt-item { cursor: pointer; }
+
+.nt-item::after {
+    content: "";
+    position: absolute;
+    right: 19px;
+    bottom: 0;
+    left: 19px;
+    border-bottom: 1px solid #e5eaf2;
+}
+
+.sd .nt-item:hover { background: #f8faff; }
+.sd .nt-item.selected { background: #eef5ff; box-shadow: inset 2px 0 #2459c4; }
+
+.nt-item small { display: block; margin-top: 7px; color: #526079; font-size: 12px; }
+.nt-date { color: #526079; font-size: 12px; line-height: 21px; margin-top: -4px; }
+
+.nt-item em {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.nt-item em.unread { min-width: 70px; background: #f0f2f6; color: #526079; }
+.nt-item em.read { min-width: 56px; background: #ecf8ef; color: #18794e; }
+
+.sd.nt .nt-foot { padding: 27px 19px 23px; color: #526079; font-size: 13px; }
+
+/* Details panel */
+.nt-details { padding: 20px 19px 37px; }
+.nt-details p { color: #526079; font-size: 13px; }
+.nt-details hr { margin: 19px 0 20px; border: 0; border-top: 1px solid #dbe3ef; opacity: 1; }
+.nt-details > small { display: block; color: #526079; font-size: 12px; font-weight: 700; }
+.nt-details h3 { font-size: 15px; }
+.nt-details > h3 { margin: 9px 0 8px; }
+.nt-details h4 { margin: 23px 0 10px; font-size: 13px; }
+
+.nt-tag {
+    display: inline-block;
+    min-width: 160px;
+    margin-top: 14px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    background: #eef5ff;
+    color: #2459c4;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nt-message { min-height: 160px; margin-top: 22px; padding: 19px 16px; border-radius: 8px; background: #f8f9fc; }
+.nt-details .nt-message p { margin-top: 15px; font-size: 14px; line-height: 20px; }
+.nt-details .nt-note { margin-top: 20px; line-height: 19px; }
+
+@media (max-width: 1100px) {
+    .nt-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+    .sd.nt .sd-main { padding: 24px 16px; }
+    .sd .nt-filters input, .sd .nt-filters select { flex: 1 1 100%; width: 100%; }
+    .sd .nt-row { font-size: 12px; padding-right: 10px; padding-left: 10px; }
+    .nt-item small { overflow-wrap: anywhere; }
+}
+
+/* ===== END OF STAFF NOTIFICATIONS ===== */
