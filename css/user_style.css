@@ -27,7 +27,6 @@
     font-family: 'Roboto', sans-serif;
 }
 
-/* --u is 1px of your design screenshot, scaled to the screen width */
 .home .hm-section {
     --u: min(0.1269cqw, 1.83px);
     --side: max(calc(14 * var(--u)), calc((100% - 760 * var(--u)) / 2));
@@ -169,7 +168,6 @@
     color: #111;
 }
 
-/* border-top-color only, so the accent sits on the top edge */
 .home .hm-yellow { border-top-color: #ffd000; }
 .home .hm-green { border-top-color: #3a9b3f; }
 .home .hm-red { border-top-color: #cc0000; }
