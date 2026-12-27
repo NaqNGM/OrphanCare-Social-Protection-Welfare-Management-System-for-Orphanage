@@ -4,7 +4,7 @@ require_once __DIR__ . '/components/auth.php';
 require_once __DIR__ . '/components/connect.php';
 require_once __DIR__ . '/components/functions.php';
 
-// Log out (the sidebar button on every staff page sends it here)
+// Log out 
 if (isset($_POST['logout'])) {
     $_SESSION = [];
     session_destroy();
@@ -24,7 +24,7 @@ $today = date('Y-m-d');
 
 $staffName = $_SESSION['user_name'] ?? '[staff name]';
 
-// Empty arrays first so the page still loads cleanly if there is an error
+// Empty arrays first so the page still loads if there is an error
 $applications = [];
 $appointments = [];
 $announcements = [];
@@ -33,7 +33,7 @@ $db_error = '';
 
 if (isset($conn)) {
     try {
-        // Get staff name from users table if session has user_id but no user_name
+        // Get staff name 
         if (empty($_SESSION['user_name']) && !empty($_SESSION['user_id'])) {
             $stmt = $conn->prepare("SELECT full_name FROM users WHERE user_id = ?");
             $stmt->execute([(int) $_SESSION['user_id']]);
@@ -58,7 +58,7 @@ if (isset($conn)) {
                    LIMIT 5";
         $applications = $conn->query($appSql)->fetchAll(PDO::FETCH_ASSOC);
 
-        // 2. Today's appointments (uses PHP Malaysia date so timezone always matches)
+        // 2. Today's appointments
         $apptSql = "SELECT
                         ap.purpose,
                         ap.status,
@@ -77,7 +77,7 @@ if (isset($conn)) {
         $stmt->execute([$today]);
         $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // 3. Latest 3 announcements (COALESCE sorts published items by published_at, drafts by created_at)
+        // 3. Latest 3 announcements
         $annSql = "SELECT
                        an.title,
                        an.post_type,
@@ -91,7 +91,7 @@ if (isset($conn)) {
                    LIMIT 3";
         $announcements = $conn->query($annSql)->fetchAll(PDO::FETCH_ASSOC);
 
-        // 4. Recent successful donations (latest 3; remove WHERE if you also want pending donations)
+        // 4. Recent successful donations (latest 3; remove WHERE if also want pending donations)
         $donSql = "SELECT
                        d.amount,
                        d.donation_type,
