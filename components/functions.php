@@ -31,7 +31,6 @@ function staff_sidebar($active)
         'Applications' => '#',
         'Interviews' => 'staff_interview.php',
         'Appointments' => '#',
-        'Appointment slots' => '#',
         'Donations' => '#',
         'Campaigns' => '#',
         'Announcements' => '#',
