@@ -1,172 +1,48 @@
 <?php
-require_once__DIR__. '/components/auth.php';
-require_once__DIR__. '/components/connect.php';
-require_once__DIR__. '/components/alert.php';
+require_once __DIR__ . '/components/auth.php';
+require_once __DIR__ . '/components/connect.php';
+require_once __DIR__ . '/components/alert.php';
 
-if(session_status() === PHP_SESSION_NONE) {
+if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$user_id = $_SESSION['user_id']?? null;
-$role = function_exists('get_user_role')? get_user_role() : '';
+$user_id = $_SESSION['user_id'] ?? null;
+$role = function_exists('get_user_role') ? get_user_role() : '';
 
 $errors = [];
 $successRef = '';
 
-function upload_file(string $field, string $targetDir, array $allowedExt, int $maxBytes):?string {
-    if (empty($_FILES[$field]['name']) || ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) {
+function upload_file(string $field, string $targetDir, array $allowedExt, int $maxBytes): ?string {
+    $error = $_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE;
+    if (empty($_FILES[$field]['name']) || $error === UPLOAD_ERR_NO_FILE) {
         return null;
     }
-    if(($_FILES[$field]['error']?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+    if ($error !== UPLOAD_ERR_OK) {
         throw new RuntimeException("Gagal memuat naik fail: {$field}");
     }
-    if(($_FILES[$field]['size'] ?? 0)> $maxBytes) {
+    if (($_FILES[$field]['size'] ?? 0) > $maxBytes) {
         throw new RuntimeException("Saiz fail melebihi had: {$field}");
     }
+
     $ext = strtolower(pathinfo($_FILES[$field]['name'], PATHINFO_EXTENSION));
-    
-    if(!in_array($ext, $allowedExt, true)) {
+    if (!in_array($ext, $allowedExt, true)) {
         throw new RuntimeException("Format fail tidak dibenarkan untuk {$field}");
     }
-    
-    if(!is_dir($targetDir)) {
-        mkdir($targetDir, 0755, true);
+
+    if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+        throw new RuntimeException("Tidak dapat mencipta direktori muat naik.");
     }
-    
-    $filename = bin2hex(random_bytes(16)). '-'.$ext;
-    $destination = rtrim($targetDir, '/\\').DIRECTORY_SEPERATOR.$filename;
-    
-    if(!move_upload_files($_FILES[$field]['tmp_name'], $destination)) {
+
+    $filename = bin2hex(random_bytes(16)) . '.' . $ext;
+    $destination = rtrim($targetDir, '/\\') . DIRECTORY_SEPARATOR . $filename;
+
+    if (!move_uploaded_file($_FILES[$field]['tmp_name'], $destination)) {
         throw new RuntimeException("Tidak dapat menyimpan fail: {$field}");
     }
 
     return 'uploads/' . basename($targetDir) . '/' . $filename;
 }
-
-if($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $fname = trim($_POST['fname'] ?? '');
-    $icno = preg_replace('/\D', '', $_POST['icno'] ?? '');
-
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $fname = trim($_POST['fname'] ?? '');
-    $icno = preg_replace('/\D/', '', $_POST['icno'] ?? '');
-    $nosijil = trim($_POST['nosijil'] ?? '');
-    $birthday = trim($_POST['birthday'] ?? '');
-    $gender = in_array($_POST['gender'] ?? '', ['male', 'female'], true) ? $_POST['gender'] : 'male';
-    $locbirth = trim($_POST['locbirth'] ?? '');
-    $races = trim($_POST['races'] ?? '');
-    $religion = trim($_POST['religion'] ?? '');
-    $address = trim($_POST['address'] ?? '');
-    $housephone = trim($_POST['housephone'] ?? '');
-    $mobilephone = trim($_POST['mobilephone'] ?? '');
-    $guardian = trim($_POST['guardian'] ?? '');
-
-    $g1_nama = trim($_POST['g1_nama'] ?? '');
-    $g1_ic = trim($_POST['g1_ic'] ?? '');
-    $g1_phone = trim($_POST['g1_phone'] ?? '');
-    $applicant_email = trim($_POST['applicant_email'] ?? '');
-
-    $healthNotes = json_encode([
-        'ques1' => $_POST['ques1'] ?? '',
-        'ques2' => $_POST['ques2'] ?? '',
-        'ques3' => $_POST['ques3'] ?? '',
-        'ques4' => $_POST['ques4'] ?? '',
-        'ques5' => $_POST['ques5'] ?? '',
-        'ques6' => trim($_POST['ques6'] ?? ''),
-        'ques7' => trim($_POST['ques7'] ?? ''),
-        'ques8' => trim($_POST['ques8'] ?? ''),
-    ], JSON_UNESCAPED_UNICODE);
-
-    if ($fname === '' || strlen($icno) !== 12 || $nosijil === '' || $birthday === '') {
-        $errors[] = 'Sila lengkapkan maklumat wajib pelajar (Nama, No. KP 12 digit, No. Sijil Lahir, Tarikh Lahir).';
-    }
-
-    if (!$errors) {
-        try {
-            $photoPath = upload_file('passport_photo', __DIR__ . '/uploads/photos', ['png', 'jpg', 'jpeg'], 2 * 1024 * 1024);
-            $guardianDocPath = upload_file('guardian_doc', __DIR__ . '/uploads/docs', ['pdf', 'png'], 5 * 1024 * 1024);
-            $healthDocPath = upload_file('health_doc', __DIR__ . '/uploads/docs', ['pdf', 'png'], 5 * 1024 * 1024);
-
-            $conn->beginTransaction();
-
-            // 1. Insert ke jadual children
-            $stmtChild = $conn->prepare("
-                INSERT INTO children (
-                    user_id, full_name, birth_certificate_no, dob, gender,
-                    health_notes, photo_path, relationship_to_guardian, residency_status
-                ) VALUES (
-                    :user_id, :full_name, :birth_certificate_no, :dob, :gender,
-                    :health_notes, :photo_path, :relationship_to_guardian, 'current'
-                )
-            ");
-            $stmtChild->execute([
-                ':user_id' => $user_id ?: null,
-                ':full_name' => $fname,
-                ':birth_certificate_no' => $nosijil,
-                ':dob' => $birthday,
-                ':gender' => $gender,
-                ':health_notes' => $healthNotes,
-                ':photo_path' => $photoPath,
-                ':relationship_to_guardian' => $guardian ?: null,
-            ]);
-            $childId = (int) $conn->lastInsertId();
-
-            // 2. Insert ke jadual application
-            $referenceNo = 'PKY-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
-            $applicantName = $g1_nama !== '' ? $g1_nama : $fname;
-            $applicantIc = $g1_ic !== '' ? substr(preg_replace('/\D/', '', $g1_ic), 0, 12) : $icno;
-            $applicantPhone = $g1_phone !== '' ? $g1_phone : ($mobilephone ?: $housephone);
-
-            $stmtApp = $conn->prepare("
-                INSERT INTO application (
-                    child_id, reference_no, status,
-                    applicant_name, applicant_ic, applicant_email, applicant_phone,
-                    user_id, child_name, child_dob, child_gender, child_birth_cert_no,
-                    staff_remarks
-                ) VALUES (
-                    :child_id, :reference_no, 'pending',
-                    :applicant_name, :applicant_ic, :applicant_email, :applicant_phone,
-                    :user_id, :child_name, :child_dob, :child_gender, :child_birth_cert_no,
-                    :staff_remarks
-                )
-            ");
-            $remarks = json_encode([
-                'address' => $address,
-                'locbirth' => $locbirth,
-                'races' => $races,
-                'religion' => $religion,
-                'guardian_doc' => $guardianDocPath,
-                'health_doc' => $healthDocPath,
-            ], JSON_UNESCAPED_UNICODE);
-
-            $stmtApp->execute([
-                ':child_id' => $childId,
-                ':reference_no' => $referenceNo,
-                ':applicant_name' => $applicantName,
-                ':applicant_ic' => $applicantIc,
-                ':applicant_email' => $applicant_email !== '' ? $applicant_email : 'no-email@local.invalid',
-                ':applicant_phone' => $applicantPhone !== '' ? $applicantPhone : '-',
-                ':user_id' => $user_id ?: null,
-                ':child_name' => $fname,
-                ':child_dob' => $birthday,
-                ':child_gender' => $gender,
-                ':child_birth_cert_no' => $nosijil,
-                ':staff_remarks' => $remarks,
-            ]);
-
-            $conn->commit();
-            $successRef = $referenceNo;
-        } catch (Throwable $e) {
-            if ($conn->inTransaction()) {
-                $conn->rollBack();
-            }
-            $errors[] = $e->getMessage();
-        }
-    }
-}
-?>
 
 <?php
     require_once __DIR__ . '/components/functions.php'; ?>
