@@ -1,3 +1,5 @@
+/* this code for registration (staff) only (anis') */
+
 /* ===== Reset & Base ===== */
 * {
     box-sizing: border-box;
