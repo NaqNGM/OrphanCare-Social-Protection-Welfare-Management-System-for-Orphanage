@@ -54,7 +54,7 @@ if (isset($_POST['donate_btn'])) {
                             <img src="image/donation_qr.png" class="img-fluid rounded bg-white p-2 mb-3"
                                 width="200" alt="PKAYIDJ QR Code">
                             <p>Point your camera towards the QR Code to open the Google Forms</p>
-                            <a class="btn btn-dark w-100" href="#" target="_blank"
+                            <a class="btn btn-dark w-100" href="https://docs.google.com/forms/d/e/1FAIpQLSch0i4kISs3u6zv0V91MUXYCfwEsi2HkOvYzckcDI8AcgYOKg/viewform?usp=dialog" target="_blank"
                                 rel="noopener noreferrer">Open Donation Form</a>
 
                         </div>
