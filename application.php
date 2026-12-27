@@ -1,57 +1,216 @@
+<?php
+require_once__DIR__. '/components/auth.php';
+require_once__DIR__. '/components/connect.php';
+require_once__DIR__. '/components/alert.php';
+
+if(session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$user_id = $_SESSION['user_id']?? null;
+$role = function_exists('get_user_role')? get_user_role() : '';
+
+$errors = [];
+$successRef = '';
+
+function upload_file(string $field, string $targetDir, array $allowedExt, int $maxBytes):?string {
+    if (empty($_FILES[$field]['name']) || ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if(($_FILES[$field]['error']?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+        throw new RuntimeException("Gagal memuat naik fail: {$field}");
+    }
+    if(($_FILES[$field]['size'] ?? 0)> $maxBytes) {
+        throw new RuntimeException("Saiz fail melebihi had: {$field}");
+    }
+    $ext = strtolower(pathinfo($_FILES[$field]['name'], PATHINFO_EXTENSION));
+    
+    if(!in_array($ext, $allowedExt, true)) {
+        throw new RuntimeException("Format fail tidak dibenarkan untuk {$field}");
+    }
+    
+    if(!is_dir($targetDir)) {
+        mkdir($targetDir, 0755, true);
+    }
+    
+    $filename = bin2hex(random_bytes(16)). '-'.$ext;
+    $destination = rtrim($targetDir, '/\\').DIRECTORY_SEPERATOR.$filename;
+    
+    if(!move_upload_files($_FILES[$field]['tmp_name'], $destination)) {
+        throw new RuntimeException("Tidak dapat menyimpan fail: {$field}");
+    }
+
+    return 'uploads/' . basename($targetDir) . '/' . $filename;
+}
+
+if($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $fname = trim($_POST['fname'] ?? '');
+    $icno = preg_replace('/\D', '', $_POST['icno'] ?? '');
+
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $fname = trim($_POST['fname'] ?? '');
+    $icno = preg_replace('/\D/', '', $_POST['icno'] ?? '');
+    $nosijil = trim($_POST['nosijil'] ?? '');
+    $birthday = trim($_POST['birthday'] ?? '');
+    $gender = in_array($_POST['gender'] ?? '', ['male', 'female'], true) ? $_POST['gender'] : 'male';
+    $locbirth = trim($_POST['locbirth'] ?? '');
+    $races = trim($_POST['races'] ?? '');
+    $religion = trim($_POST['religion'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+    $housephone = trim($_POST['housephone'] ?? '');
+    $mobilephone = trim($_POST['mobilephone'] ?? '');
+    $guardian = trim($_POST['guardian'] ?? '');
+
+    $g1_nama = trim($_POST['g1_nama'] ?? '');
+    $g1_ic = trim($_POST['g1_ic'] ?? '');
+    $g1_phone = trim($_POST['g1_phone'] ?? '');
+    $applicant_email = trim($_POST['applicant_email'] ?? '');
+
+    $healthNotes = json_encode([
+        'ques1' => $_POST['ques1'] ?? '',
+        'ques2' => $_POST['ques2'] ?? '',
+        'ques3' => $_POST['ques3'] ?? '',
+        'ques4' => $_POST['ques4'] ?? '',
+        'ques5' => $_POST['ques5'] ?? '',
+        'ques6' => trim($_POST['ques6'] ?? ''),
+        'ques7' => trim($_POST['ques7'] ?? ''),
+        'ques8' => trim($_POST['ques8'] ?? ''),
+    ], JSON_UNESCAPED_UNICODE);
+
+    if ($fname === '' || strlen($icno) !== 12 || $nosijil === '' || $birthday === '') {
+        $errors[] = 'Sila lengkapkan maklumat wajib pelajar (Nama, No. KP 12 digit, No. Sijil Lahir, Tarikh Lahir).';
+    }
+
+    if (!$errors) {
+        try {
+            $photoPath = upload_file('passport_photo', __DIR__ . '/uploads/photos', ['png', 'jpg', 'jpeg'], 2 * 1024 * 1024);
+            $guardianDocPath = upload_file('guardian_doc', __DIR__ . '/uploads/docs', ['pdf', 'png'], 5 * 1024 * 1024);
+            $healthDocPath = upload_file('health_doc', __DIR__ . '/uploads/docs', ['pdf', 'png'], 5 * 1024 * 1024);
+
+            $conn->beginTransaction();
+
+            // 1. Insert ke jadual children
+            $stmtChild = $conn->prepare("
+                INSERT INTO children (
+                    user_id, full_name, birth_certificate_no, dob, gender,
+                    health_notes, photo_path, relationship_to_guardian, residency_status
+                ) VALUES (
+                    :user_id, :full_name, :birth_certificate_no, :dob, :gender,
+                    :health_notes, :photo_path, :relationship_to_guardian, 'current'
+                )
+            ");
+            $stmtChild->execute([
+                ':user_id' => $user_id ?: null,
+                ':full_name' => $fname,
+                ':birth_certificate_no' => $nosijil,
+                ':dob' => $birthday,
+                ':gender' => $gender,
+                ':health_notes' => $healthNotes,
+                ':photo_path' => $photoPath,
+                ':relationship_to_guardian' => $guardian ?: null,
+            ]);
+            $childId = (int) $conn->lastInsertId();
+
+            // 2. Insert ke jadual application
+            $referenceNo = 'PKY-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $applicantName = $g1_nama !== '' ? $g1_nama : $fname;
+            $applicantIc = $g1_ic !== '' ? substr(preg_replace('/\D/', '', $g1_ic), 0, 12) : $icno;
+            $applicantPhone = $g1_phone !== '' ? $g1_phone : ($mobilephone ?: $housephone);
+
+            $stmtApp = $conn->prepare("
+                INSERT INTO application (
+                    child_id, reference_no, status,
+                    applicant_name, applicant_ic, applicant_email, applicant_phone,
+                    user_id, child_name, child_dob, child_gender, child_birth_cert_no,
+                    staff_remarks
+                ) VALUES (
+                    :child_id, :reference_no, 'pending',
+                    :applicant_name, :applicant_ic, :applicant_email, :applicant_phone,
+                    :user_id, :child_name, :child_dob, :child_gender, :child_birth_cert_no,
+                    :staff_remarks
+                )
+            ");
+            $remarks = json_encode([
+                'address' => $address,
+                'locbirth' => $locbirth,
+                'races' => $races,
+                'religion' => $religion,
+                'guardian_doc' => $guardianDocPath,
+                'health_doc' => $healthDocPath,
+            ], JSON_UNESCAPED_UNICODE);
+
+            $stmtApp->execute([
+                ':child_id' => $childId,
+                ':reference_no' => $referenceNo,
+                ':applicant_name' => $applicantName,
+                ':applicant_ic' => $applicantIc,
+                ':applicant_email' => $applicant_email !== '' ? $applicant_email : 'no-email@local.invalid',
+                ':applicant_phone' => $applicantPhone !== '' ? $applicantPhone : '-',
+                ':user_id' => $user_id ?: null,
+                ':child_name' => $fname,
+                ':child_dob' => $birthday,
+                ':child_gender' => $gender,
+                ':child_birth_cert_no' => $nosijil,
+                ':staff_remarks' => $remarks,
+            ]);
+
+            $conn->commit();
+            $successRef = $referenceNo;
+        } catch (Throwable $e) {
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
+            }
+            $errors[] = $e->getMessage();
+        }
+    }
+}
+?>
+
+<?php
+    require_once __DIR__ . '/components/functions.php'; ?>
+
 <!DOCTYPE html>
 <html lang="mel">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=0.10">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PKAYIDJ OrphanCare</title>
-    <link rel="stylesheet" href="layout1.css">
+    <link rel="stylesheet" href="registration_user_style.css">
 </head>
 
 <body>
-    <div id="wrapper">
-        <header>
-            <a href="home.html" class="logo-link">
-                <svg class="logo" width="190" height="60" viewbox="0 0 190 60">
-                    <title>PKAYIDJ OrphanCare Logo</title>
-                    <circle cx="30" cy="30" r="27" fill="seagreen" stroke="#14532d" stroke-width="3" />
-                </svg>
-            </a>
-            <h1 class="center">Borang Pendaftaran Maklumat Pelajar</h1>
-            <nav>
-                <ul>
-                    <li><a href="home.html">Papan Utama</a></li>
-                    <li><a href="registration.html">Permohonan</a></li>
-                    <li><a href="appointment.html">Temu Janji</a></li>
-                    <li><a href="slotAppointment.html">Slot Temu Janji</a></li>
-                    <li><a href="donation.html">Sumbangan</a></li>
-                    <li><a href="campaign.html">Kempen Semasa</a></li>
-                    <li><a href="announcements.html">Pengumuman</a></li>
-                    <li><a href="qualifications.html">Syarat & Kelayakan</a></li>
-                    <li><a href="notifications.html">Notifikasi</a></li>
-                </ul>
-            </nav>
-        </header>
+    <?php require_once __DIR__ . '/components/header.php'; ?>
 
-        <main>
-            <section>
-                <article>
-                    <header>
-                        <h2>Seksyen A: Biodata Pelajar</h2>
-                    </header>
-                    <p class="left">Ruangan yang ditandakan <strong>*</strong> adalah diwajibkan isi.</p>
-                    <p class="center">
-                        <a href="#biodatapelajar">Biodata Pelajar</a>
-                        <a href="#ibubapapenjaga">Ibu / Bapa / Penjaga</a>
-                        <a href="#tanggungan">Tanggungan</a>
-                        <a href="#laporankesihatan">Laporan Kesihatan</a>
-                    </p>
+        <div class="content-area">
+            <header class="topbar">
+                <h1>Borang Pendaftaran Maklumat Pelajar</h1>
 
-                    <form action="form.html" method="post" enctype="multipart/form.data">
-                        <table class="tblCenter">
+            </header>
 
-                            <h3 id="biodatapelajar">Biodata Pelajar</h3>
+            <main>
+                <section>
+                    <article>
+
+                        <p class="center">
+                            <a href="#biodatapelajar">Biodata Pelajar</a>
+                            <a href="#ibubapapenjaga">Ibu / Bapa / Penjaga</a>
+                            <a href="#tanggungan">Tanggungan</a>
+                            <a href="#laporankesihatan">Laporan Kesihatan</a>
+                        </p>
+                        <header>
+                            <h2 id="biodatapelajar">Seksyen A: Maklumat Peribadi Pelajar</h2>
                             <ol class="orderedList">
+
+                                <h3>Biodata Pelajar</h3>
+                                <p class="left">Ruangan yang ditandakan <strong>*</strong> adalah diwajibkan isi.</p>
+                        </header>
+
+                        <form action="form.html" method="post" enctype="multipart/form.data">
+                            <table class="tblCenter">
+
 
                                 <div>
                                     <p><strong>Gambar pelajar</strong></p>
@@ -155,21 +314,24 @@
                                         </select>
                                     </td>
                                 </tr>
-                            </ol>
-                        </table>
-                    </form>
-                </article>
-            </section>
-            <section>
-                <article>
-                    <header>
-                        <h2>Seksyen B: Maklumat ibu / bapa / penjaga</h2>
-                        <p>Sila masukkan maklumat yang berkaitan dengan betul.</p>
-                    </header>
-                    <table class="tblCenter">
+                                </ol>
+                            </table>
+                        </form>
+                    </article>
+                </section>
+                <section>
+                    <article>
+                        <header>
 
-                        <h3><span id="ibubapapenjaga">Ibu / Bapa / Penjaga</span></h3>
-                        <ol class="orderedList">
+                            <h2><span id="ibubapapenjaga">Seksyen B: Maklumat ibu / bapa / penjaga</span></h2>
+                            <ol class="orderedList">
+
+                                <h3>Ibu / Bapa / Penjaga</h3>
+                                <p>Sila masukkan maklumat yang berkaitan dengan betul.</p>
+                        </header>
+                        <table class="tblCenter">
+
+
 
                             <thead>
                                 <tr>
@@ -266,28 +428,34 @@
                                             placeholder="RM 0.00"></td>
                                 </tr>
                             </tbody>
-                    </table>
+                        </table>
 
-                    <div>
-                        <p><strong>Lampiran dokumen penjaga</strong></p>
-                        <p>Salinan slip gaji bulanan / pengesahan pendapatan / kad pengenalan penjaga, PDF atau PNG,
-                            maksimum 5MB.</p>
-                        <input type="file" name="guardian_doc" id="guardian_doc"
-                            accept=".pdf,.png,application/pdf,image/png">
-                        <label for="guardian_doc">Pilih fail PDF / PNG</label>
-                    </div>
-                </article>
-            </section>
-            <section>
-                <article>
-                    <header>
-                        <h2>Lampiran C: Tanggungan ibu bapa / penjaga di bawah 18 tahun</h2>
-                        <p>Sila senaraikan semua anak/tanggungan yang masih bersekolah atau berumur bawah 18 tahun.</p>
-                        <button type="button" id="addDependentBtn">+ Tambah tanggungan</button>
-                    </header>
+                        <div>
+                            <p><strong>Lampiran dokumen penjaga</strong></p>
+                            <p>Salinan slip gaji bulanan / pengesahan pendapatan / kad pengenalan penjaga, PDF atau PNG,
+                                maksimum 5MB.</p>
+                            <input type="file" name="guardian_doc" id="guardian_doc"
+                                accept=".pdf,.png,application/pdf,image/png">
+                            <label for="guardian_doc">Pilih fail PDF / PNG</label>
+                        </div>
+                    </article>
+                </section>
+                <section>
+                    <article>
+                        <header>
 
-                    <h3><span id="tanggungan">Tanggungan</span></h3>
-                    <ol class="orderedList">
+                            <h2><span id="tanggungan">Lampiran C: Tanggungan ibu bapa / penjaga di bawah 18 tahun</span>
+                            </h2>
+                            <ol class="orderedList">
+
+                                <h3>Tanggungan</h3>
+                                <p>Sila senaraikan semua anak/tanggungan yang masih bersekolah atau berumur bawah 18
+                                    tahun.
+                                </p>
+                                <button type="button" id="addDependentBtn">+ Tambah tanggungan</button>
+                        </header>
+
+
 
                         <table class="tblCenter" id="dependentsTable">
                             <thead>
@@ -319,110 +487,113 @@
                                 </tr>
                             </tbody>
                         </table>
-                </article>
-            </section>
-            <section>
-                <article>
-                    <header>
-                        <h2>Seksyen D: Laporan Kesihatan Pelajar</h2>
-                    </header>
-                    <h3><span id="laporankesihatan">Laporan Kesihatan</span></h3>
-                    <ol class="orderedList">
+                    </article>
+                </section>
+                <section>
+                    <article>
+                        <header>
+                            <h2><span id="laporankesihatan">Seksyen D: Laporan Kesihatan Pelajar</span></h2>
+                            <ol class="orderedList">
+                                <h3>Laporan Kesihatan</h3>
+                        </header>
+
                         <p>Diisi oleh pegawai perubatan / ibu bapa / penjaga</p>
+                        <p></p>
                         <p>Adakah pelajar menghidap penyakit-penyakit berikut? [Ada] atau [Tiada] dan berikan bukti
                             pengesahan jika ada.</p>
-                </article>
+                    </article>
 
-                <table class="tblCenter">
-                    <tr>
-                    <tr>
-                        <td colspan="2">
-                            <legend>1. Penyakit Kulit Berjangkit</legend>
-                            <input required type="radio" name="ques1" id="ya" value="ya">
-                            <label for="ya">Ya</label>
-                            <input type="radio" name="ques1" id="tidak" value="tidak">
-                            <label for="tidak">Tidak</label>
-                        </td>
-                    </tr>
+                    <table class="tblCenter">
+                        <tr>
+                        <tr>
+                            <td colspan="2">
+                                <legend>1. Penyakit Kulit Berjangkit</legend>
+                                <input required type="radio" name="ques1" id="ya" value="ya">
+                                <label for="ya">Ya</label>
+                                <input type="radio" name="ques1" id="tidak" value="tidak">
+                                <label for="tidak">Tidak</label>
+                            </td>
+                        </tr>
 
-                    <tr>
-                        <td colspan="2">
-                            <legend>2. Lelah / Semput (Asma)</legend>
-                            <input required type="radio" name="ques2" id="ya" value="ya">
-                            <label for="ya">Ya</label>
-                            <input type="radio" name="ques2" id="tidak" value="tidak">
-                            <label for="tidak">Tidak</label>
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="2">
+                                <legend>2. Lelah / Semput (Asma)</legend>
+                                <input required type="radio" name="ques2" id="ya" value="ya">
+                                <label for="ya">Ya</label>
+                                <input type="radio" name="ques2" id="tidak" value="tidak">
+                                <label for="tidak">Tidak</label>
+                            </td>
+                        </tr>
 
-                    <tr>
-                        <td colspan="2">
-                            <legend>3. Sawan</legend>
-                            <input required type="radio" name="ques3" id="ya" value="ya">
-                            <label for="ya">Ya</label>
-                            <input type="radio" name="ques3" id="tidak" value="tidak">
-                            <label for="tidak">Tidak</label>
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="2">
+                                <legend>3. Sawan</legend>
+                                <input required type="radio" name="ques3" id="ya" value="ya">
+                                <label for="ya">Ya</label>
+                                <input type="radio" name="ques3" id="tidak" value="tidak">
+                                <label for="tidak">Tidak</label>
+                            </td>
+                        </tr>
 
-                    <tr>
-                        <td colspan="2">
-                            <legend>4. Buah Pinggang</legend>
-                            <input required type="radio" name="ques4" id="ya" value="ya">
-                            <label for="ya">Ya</label>
-                            <input type="radio" name="ques4" id="tidak" value="tidak">
-                            <label for="tidak">Tidak</label>
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="2">
+                                <legend>4. Buah Pinggang</legend>
+                                <input required type="radio" name="ques4" id="ya" value="ya">
+                                <label for="ya">Ya</label>
+                                <input type="radio" name="ques4" id="tidak" value="tidak">
+                                <label for="tidak">Tidak</label>
+                            </td>
+                        </tr>
 
-                    <tr>
-                        <td colspan="2">
-                            <legend>5. Lemah Jantung</legend>
-                            <input required type="radio" name="quest5" id="ya" value="ya">
-                            <label for="ya">Ya</label>
-                            <input type="radio" name="ques4" id="tidak" value="tidak">
-                            <label for="tidak">Tidak</label>
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="2">
+                                <legend>5. Lemah Jantung</legend>
+                                <input required type="radio" name="quest5" id="ya" value="ya">
+                                <label for="ya">Ya</label>
+                                <input type="radio" name="ques4" id="tidak" value="tidak">
+                                <label for="tidak">Tidak</label>
+                            </td>
+                        </tr>
 
-                    <tr>
-                        <td><label for="ques6">6. Penyakit-penyakit Lain (jika ada)</label></td>
-                        <td><input required type="text" name="ques6" id="ques6" minlength="3" maxlength="100"
-                                placeholder="Sila nyatakan jika ada atau tulis 'Tiada'"></td>
-                    </tr>
+                        <tr>
+                            <td><label for="ques6">6. Penyakit-penyakit Lain (jika ada)</label></td>
+                            <td><input required type="text" name="ques6" id="ques6" minlength="3" maxlength="100"
+                                    placeholder="Sila nyatakan jika ada atau tulis 'Tiada'"></td>
+                        </tr>
 
-                    <tr>
-                        <td><label for="ques7">7. Alahan Ubat (sila nyatakan)</label></td>
-                        <td><input required type="text" name="ques7" id="ques7" minlength="3" maxlength="100"
-                                placeholder="CONTOH: Penicilin / Paracetamol atau tulis 'Tiada'"></td>
-                    </tr>
+                        <tr>
+                            <td><label for="ques7">7. Alahan Ubat (sila nyatakan)</label></td>
+                            <td><input required type="text" name="ques7" id="ques7" minlength="3" maxlength="100"
+                                    placeholder="CONTOH: Penicilin / Paracetamol atau tulis 'Tiada'"></td>
+                        </tr>
 
-                    <tr>
-                        <td><label for="ques8">Alahan Makanan (sila nyatakan)</label></td>
-                        <td><input required type="text" name="ques8" id="ques8" minlength="3" maxlength="100"
-                                placeholder="CONTOH: Makanan Laut / Kacang atau tulis 'Tiada'"></td>
-                    </tr>
-                </table>
+                        <tr>
+                            <td><label for="ques8">Alahan Makanan (sila nyatakan)</label></td>
+                            <td><input required type="text" name="ques8" id="ques8" minlength="3" maxlength="100"
+                                    placeholder="CONTOH: Makanan Laut / Kacang atau tulis 'Tiada'"></td>
+                        </tr>
+                    </table>
 
-                <div>
-                    <p><strong>Lamporan Perubatan / Rekod Kesihatan KKM (jika ada)</strong></p>
-                    <p>Muat naik laporan kesihatan yang berkaitan dalam format PDF atau PNG,
-                        maksimum 5MB.</p>
-                    <input type="file" name="health_doc" id="health_doc" accept=".pdf,.png,application/pdf,image/png">
-                    <label for="guardian_doc">Pilih fail rekod kesihatan</label>
+                    <div>
+                        <p><strong>Lamporan Perubatan / Rekod Kesihatan KKM (jika ada)</strong></p>
+                        <p>Muat naik laporan kesihatan yang berkaitan dalam format PDF atau PNG,
+                            maksimum 5MB.</p>
+                        <input type="file" name="health_doc" id="health_doc"
+                            accept=".pdf,.png,application/pdf,image/png">
+                        <label for="guardian_doc">Pilih fail rekod kesihatan</label>
+                    </div>
+                </section>
+
+                <div class="form-actions">
+                    <button type="submit">Hantar Borang</button>
+                    <button type="reset">Set Semula</button>
                 </div>
-            </section>
+            </main>
 
-            <div class="form-actions">
-                <button type="submit">Hantar Borang</button>
-                <button type="reset">Set Semula</button>
-            </div>
-        </main>
+            <?php require_once__DIR__. '/components/footer.php'; ?>
+        </div>
 
-        <footer>
-            <p>&copy; PKAYIDJ OrphanCare</p>
-        </footer>
-    </div>
+    <script src="registration_user.js" defer></script>
 </body>
 
 </html>
