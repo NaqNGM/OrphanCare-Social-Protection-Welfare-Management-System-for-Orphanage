@@ -19,7 +19,7 @@ $db_error = '';
 if (isset($conn)) {
     try {
         // Get notifications joined with the guardian's name and email from users.
-        // Add "WHERE u.role = 'guardian'" before ORDER BY if you only want guardian accounts.
+        // Add "WHERE u.role = 'guardian'" before ORDER BY if only want guardian accounts.
         $sql = "SELECT
                     n.notification_id,
                     n.user_id,
@@ -39,7 +39,7 @@ if (isset($conn)) {
     }
 }
 
-// Format each database row so it is easy to display in the HTML below
+// Format each database 
 $today = date('Y-m-d');
 
 foreach ($rows as $row) {
@@ -57,7 +57,7 @@ foreach ($rows as $row) {
         $unread_count++;
     }
 
-    // Format date and time (show "Today" if created today)
+    // Format date and time
     $created_at = $row['created_at'] ?? '';
     $timestamp  = $created_at !== '' ? strtotime($created_at) : false;
 
@@ -69,7 +69,7 @@ foreach ($rows as $row) {
         $time = '';
     }
 
-    // The notifications table has no title/type columns, so pick a simple label from the message
+    
     if (stripos($message, 'not approved') !== false || stripos($message, 'declined') !== false || stripos($message, 'rejected') !== false) {
         $title   = 'Application not approved';
         $type    = 'application_update';
