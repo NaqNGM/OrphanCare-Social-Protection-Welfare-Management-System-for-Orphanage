@@ -1,0 +1,611 @@
+/* ===== Reset & Base ===== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --navy-dark: #07294d;
+    --navy-main: #0b3a66;
+    --navy-hover: #0e4a82;
+    --bg-page: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-soft: #f8fafc;
+    --border-color: #dbe3ec;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --danger: #dc2626;
+    --success-bg: #dcfce7;
+    --success-text: #166534;
+    --danger-bg: #fee2e2;
+    --danger-text: #991b1b;
+    --sidebar-width: 230px;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+/* ===== Sidebar (Fixed Left, Vertical Menu) ===== */
+#wrapper > header,
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background-color: var(--navy-dark);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.logo-link {
+    background-color: #dbeafe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 12px;
+    text-decoration: none;
+    border-bottom: 3px solid var(--navy-main);
+    flex-shrink: 0;
+}
+
+.logo {
+    max-width: 100%;
+    height: auto;
+}
+
+#wrapper > header h1.center,
+.sidebar h1.center {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    text-align: center;
+    padding: 12px 14px 6px;
+    line-height: 1.35;
+}
+
+#wrapper > header nav,
+.sidebar nav {
+    margin-top: 8px;
+    padding: 0 10px 24px;
+}
+
+#wrapper > header nav ul,
+.sidebar nav ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+}
+
+#wrapper > header nav ul li,
+.sidebar nav ul li {
+    width: 100%;
+}
+
+#wrapper > header nav ul li a,
+.sidebar nav ul li a {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    color: #cbd5e1;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+#wrapper > header nav ul li a:hover,
+.sidebar nav ul li a:hover,
+#wrapper > header nav ul li a[href="registration.html"],
+.sidebar nav ul li a[href="registration.html"] {
+    background-color: var(--bg-page);
+    color: var(--navy-dark);
+    font-weight: 600;
+}
+
+/* ===== Main Content Area ===== */
+.content-area,
+main {
+    margin-left: var(--sidebar-width);
+    min-width: 0;
+}
+
+.content-area {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Topbar */
+.topbar {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.topbar h1 {
+    width: 100%;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy-dark);
+}
+
+/* Penuhi ruang kanan dengan kemas */
+main {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px 28px 36px;
+}
+
+main > form {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Header dalam main (registration_result.html) */
+main > header {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin: 0 auto 16px;
+    max-width: 1400px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+#pageHeading {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--navy-dark);
+}
+
+#refSearch {
+    background-color: var(--bg-soft);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+/* Reference & Action Strip */
+main > section:first-of-type {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin: 0 auto 16px;
+    max-width: 1400px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+#refCode {
+    background-color: var(--bg-soft);
+    border: 1px solid var(--border-color);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    color: var(--navy-dark);
+}
+
+#approveBadge {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#rejectBadge {
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Section Jump Tabs (1 baris penuh & sync dengan kad) */
+p.center {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+p.center a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    background-color: var(--bg-card);
+    color: var(--navy-dark);
+    border: 1px solid var(--border-color);
+    padding: 11px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+p.center a:hover,
+p.center a:focus-visible {
+    background-color: var(--navy-dark);
+    color: #ffffff;
+    border-color: var(--navy-dark);
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 16px 0;
+}
+
+/* Cards & Form Sections (sama lebar penuh) */
+main > section:not(:first-of-type),
+form > section {
+    width: 100%;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin: 0 auto 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+main section > article,
+main section > article > header {
+    width: 100%;
+}
+
+h2 {
+    font-size: 18px;
+    color: var(--navy-dark);
+    margin-bottom: 6px;
+}
+
+#biodatapelajar {
+    text-align: left;
+}
+
+h3 {
+    font-size: 14.5px;
+    color: var(--navy-main);
+    margin: 12px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+p.left {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+p.left strong {
+    color: var(--danger);
+}
+
+.orderedList {
+    list-style: none;
+    padding-left: 0;
+}
+
+/* Upload Boxes & Passport Preview */
+main section > article > div,
+main section > div,
+form > .tblCenter + div {
+    width: 100%;
+    background-color: var(--bg-soft);
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 16px 0;
+}
+
+#passportSlot,
+#passport_preview {
+    width: 120px;
+    height: 150px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: var(--text-muted);
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+input[type="file"] + label {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 8px 16px;
+    background-color: var(--navy-dark);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+input[type="file"] + label:hover {
+    background-color: var(--navy-hover);
+}
+
+/* Tables (penuhi 100% ruang kad) */
+table,
+.tblCenter {
+    width: 100%;
+    margin: 12px auto;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    table-layout: auto;
+}
+
+th,
+td {
+    border: 1px solid #e2e8f0;
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+thead th {
+    background-color: var(--bg-soft);
+    color: var(--navy-dark);
+    font-weight: 600;
+}
+
+tbody tr th {
+    width: 260px;
+    background-color: #fafbfd;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* Inputs & Selects */
+input[type="text"],
+input[type="date"],
+input[type="tel"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 13px;
+    color: var(--text-main);
+    background-color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+select:focus {
+    border-color: var(--navy-main);
+    box-shadow: 0 0 0 3px rgba(11, 58, 102, 0.12);
+}
+
+/* Radio Buttons */
+legend {
+    font-weight: 600;
+    font-size: 13px;
+    display: inline-block;
+    min-width: 260px;
+    margin-right: 16px;
+}
+
+input[type="radio"] {
+    accent-color: var(--navy-dark);
+    margin-right: 4px;
+    margin-left: 12px;
+    cursor: pointer;
+}
+
+input[type="radio"] + label {
+    display: inline;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Buttons & Actions */
+button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+#approveBtn,
+#addDependentBtn,
+.form-actions button[type="submit"] {
+    background-color: var(--navy-dark);
+    color: #ffffff;
+}
+
+#approveBtn:hover,
+#addDependentBtn:hover,
+.form-actions button[type="submit"]:hover {
+    background-color: var(--navy-hover);
+}
+
+#rejectBtn {
+    background-color: #ffffff;
+    color: var(--danger-text);
+    border-color: #fecaca;
+}
+
+#rejectBtn:hover {
+    background-color: var(--danger-bg);
+}
+
+.remove-dep {
+    background: transparent;
+    border: none;
+    color: var(--danger);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.remove-dep:hover {
+    text-decoration: underline;
+}
+
+.form-actions {
+    width: 100%;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.form-actions button[type="reset"] {
+    background-color: #ffffff;
+    color: var(--text-main);
+    border-color: #cbd5e1;
+}
+
+.form-actions button[type="reset"]:hover {
+    background-color: var(--bg-soft);
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+    text-align: center;
+    padding: 18px 28px 24px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+}
+
+/* Split Screen / Medium Screens */
+@media (max-width: 900px) {
+    :root {
+        --sidebar-width: 185px;
+    }
+
+    #wrapper > header nav ul li a,
+    .sidebar nav ul li a {
+        padding: 9px 10px;
+        font-size: 12px;
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    p.center {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    table,
+    .tblCenter {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+/* Very Narrow Screens */
+@media (max-width: 560px) {
+    #wrapper > header,
+    .sidebar {
+        position: static;
+        width: 100%;
+        bottom: auto;
+    }
+
+    .content-area,
+    main {
+        margin-left: 0;
+    }
+
+    p.center {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Print */
+@media print {
+    #wrapper > header,
+    .sidebar,
+    .topbar,
+    p.center,
+    .form-actions,
+    #approveBtn,
+    #rejectBtn,
+    hr {
+        display: none !important;
+    }
+
+    .content-area,
+    main {
+        margin-left: 0;
+        padding: 0;
+        max-width: 100%;
+    }
+}
