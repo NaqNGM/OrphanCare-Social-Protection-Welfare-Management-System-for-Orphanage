@@ -11,8 +11,6 @@ require_once __DIR__ . '/components/functions.php';
 
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
-// ===== Load data from database (ophansystem.sql / orphancaredb) =====
-
 $all = [];
 $applicants = [];
 $staffList = [];
@@ -20,7 +18,7 @@ $db_error = '';
 
 if (isset($conn)) {
     try {
-        // 1. Load all interviews joined with application, children (optional), and staff name
+        // 1. Load all interviews joined with application, and staff name
         $sql = "SELECT
                     i.interview_id,
                     i.application_id,
@@ -89,7 +87,7 @@ if (isset($conn)) {
             ];
         }
 
-        // 3. Load staff members (staff uses user_id as its primary key)
+        // 3. Load staff members
         $staffSql = "SELECT st.user_id, u.full_name
                      FROM staff st
                      JOIN users u ON st.user_id = u.user_id
@@ -225,7 +223,7 @@ foreach ($all as $key => $i) {
 $list = array_filter($all, fn($i) => $i['date'] === $selected);
 uasort($list, fn($a, $b) => strcmp($a['start'], $b['start']));
 
-// Current real calendar week (used for the "Outside the current week" note)
+// Current real calendar week
 $todayDow = (int) date('N');
 $thisMonday = strtotime('-' . ($todayDow - 1) . ' day', strtotime(date('Y-m-d')));
 $thisSunday = strtotime('+6 day', $thisMonday);
@@ -281,7 +279,7 @@ function long_date($date)
 
     <main class="sd-main iv">
 
-        <!-- Temporary error message while testing (remove after it works) -->
+        <!-- Temporary error message while testing -->
         <?php if ($db_error !== ''): ?>
             <p style="color: red; padding: 10px 0;">
                 Database error: <?= e($db_error) ?>
