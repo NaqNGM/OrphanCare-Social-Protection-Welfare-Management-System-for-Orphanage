@@ -1,0 +1,288 @@
+<!-- this code for registration result for staff only (anis') -->
+
+<!DOCTYPE html>
+<html lang="mel">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.10">
+    <title>PKAYIDJ OrphanCare</title>
+    <link rel="stylesheet" href="registration_staff_style.css">
+</head>
+
+<body>
+    <div id="wrapper">
+        <header>
+            <a href="home.html" class="logo-link">
+                <svg class="logo" width="190" height="60" viewbox="0 0 190 60">
+                    <title>PKAYIDJ OrphanCare Logo</title>
+                    <circle cx="30" cy="30" r="27" fill="seagreen" stroke="#14532d" stroke-width="3" />
+                </svg>
+            </a>
+            
+            <nav>
+                <ul>
+                    <li><a href="home.html">Papan Utama</a></li>
+                    <li><a href="registration.html">Permohonan</a></li>
+                    <li><a href="appointment.html">Temu Janji</a></li>
+                    <li><a href="slotAppointment.html">Slot Temu Janji</a></li>
+                    <li><a href="donation.html">Sumbangan</a></li>
+                    <li><a href="campaign.html">Kempen Semasa</a></li>
+                    <li><a href="announcements.html">Pengumuman</a></li>
+                    <li><a href="qualifications.html">Syarat & Kelayakan</a></li>
+                    <li><a href="notifications.html">Notifikasi</a></li>
+                </ul>
+            </nav>
+        </header>
+    </div>
+</body>
+
+<main>
+    <header>
+        <h1 class="center">Borang Pendaftaran Maklumat Pelajar</h1>
+        <h2 id="pageHeading">Permohonan Pendaftaran</h2>
+        <p id="refSearch">RUJUKAN: -</p>
+    </header>
+
+    <section>
+        <p>
+            <strong>RUJUKAN:</strong>
+            <span id="refCode">APP-0001 / PKAYIDJ-2026</span>
+            <span id="approveBadge" hidden> - Diluluskan</span>
+            <span id="rejectBadge" hidden> - Ditolak</span>
+        </p>
+        <button type="button" id="approveBtn">Luluskan Pendaftaran</button>
+        <button type="button" id="rejectBtn">Menolak Permohonan</button>
+    </section>
+
+    <p class="center">
+        <a href="#biodatapelajar">Biodata Pelajar</a>
+        <a href="#ibubapapenjaga">Ibu / Bapa / Penjaga</a>
+        <a href="#tanggungan">Tanggungan</a>
+        <a href="#laporankesihatan">Laporan Kesihatan</a>
+    </p>
+
+    <hr>
+
+    <section>
+        <h2>Seksyen A: Biodata Pelajar</h2>
+        <p>Maklumat asas peribadi dan status kelahiran</p>
+        
+        <div id="passportSlot">Tiada Gambar</div>
+        <table border="1" cellpadding="6">
+
+            <h3 id="biodatapelajar">Biodata Pelajar</h3>
+            <ol class="orderedList">
+                <tr>
+                    <th>Nama Penuh</th>
+                    <td id="r_fname">-</td>
+                </tr>
+                <tr>
+                    <th>No. Kad Pengenalan</th>
+                    <td id="r_icno">-</td>
+                </tr>
+                <tr>
+                    <th>Tarikh Lahir</th>
+                    <td id="r_birthday">-</td>
+                </tr>
+                <tr>
+                    <th>Bangsa</th>
+                    <td id="r_races">-</td>
+                </tr>
+                <tr>
+                    <th>Tempat Lahir</th>
+                    <td id="r_locbirth">-</td>
+                </tr>
+                <tr>
+                    <th>Agama</th>
+                    <td id="r_religion">-</td>
+                </tr>
+                <tr>
+                    <th>Alamat Kediaman Tetap</th>
+                    <td id="r_address">-</td>
+                </tr>
+                <tr>
+                    <th>No. Telefon Rumah / Bimbit</th>
+                    <td id="r_phones">-</td>
+                </tr>
+                <tr>
+                    <th>Kedudukan &amp; Penjaga Sekarang</th>
+                    <td id="r_family">-</td>
+                </tr>
+                <tr>
+                    <th>No. Sijil Lahir</th>
+                    <td>
+                        <span id="r_nosijil">-</span>
+                        (<a href="#" id="downloadJsonLink">Simpan JSON</a>)
+                    </td>
+                </tr>
+        </table>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Seksyen B: Butiran Ibu / Bapa / Penjaga</h2>
+        <p>Maklumat penjaga pertama dan penjaga kedua</p>
+        <table border="1" cellpadding="6">
+
+            <h3 id="ibubapapenjaga">Ibu / Bapa / Penjaga</h3>
+            <ol class="orderedList">
+                <tr>
+                    <th>Penjaga Pertama</th>
+                    <td>
+                        <strong id="r_g1_nama">-</strong><br>
+                        <span id="r_g1_meta">-</span>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Penjaga Ke-2</th>
+                    <td>
+                        <strong id="r_g2_nama">-</strong><br>
+                        <span id="r_g2_meta">-</span>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Lampiran Dokumen Penjaga</th>
+                    <td id="r_guardian_doc">Tiada fail</td>
+                </tr>
+        </table>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Seksyen C: Tanggungan Bawah 18 Tahun</h2>
+        <p>Senarai anak/tanggungan yang direkodkan</p>
+        <table border="1" cellpadding="6">
+
+            <h3 id="tanggungan">Tanggungan</h3>
+            <ol class="orderedList">
+                <thead>
+                    <tr>
+                        <th>Bil.</th>
+                        <th>Nama Tanggungan</th>
+                        <th>No. MyKid / KP</th>
+                        <th>Tahun / Ting.</th>
+                        <th>Sekolah</th>
+                    </tr>
+                </thead>
+                <tbody id="r_dependents"></tbody>
+        </table>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Seksyen D: Laporan Kesihatan Pelajar</h2>
+        <p>Status saringan penyakit dan rekod kesihatan</p>
+        <table border="1" cellpadding="6">
+
+            <h3 id="laporankesihatan">Laporan Kesihatan</h3>
+            <ol class="orderedList">
+                <tbody id="r_health_grid"></tbody>
+        </table>
+        <p id="r_health_doc">Rekod kesihatan KKM: Tiada fail</p>
+    </section>
+
+    <hr>
+
+    <div>
+        
+        <button type="button" onclick="window.print()">Cetak / PDF</button>
+    </div>
+</main>
+
+<script>
+    const raw = sessionStorage.getItem("pkayidj_registration");
+    const data = raw ? JSON.parse(raw) : null;
+
+    const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val || "-";
+    };
+
+    if (!data) {
+        setText("pageHeading", "Permohonan Pendaftaran (Tiada Data Tersimpan)");
+    } else {
+        const ref = data.refCode || "APP-0001 / PKAYIDJ-2026";
+        setText("pageHeading", `Permohonan Pendaftaran: ${data.fname || "-"}`);
+        setText("refCode", ref);
+        document.getElementById("refSearch").textContent = `RUJUKAN: ${ref}`;
+
+        if (data.passportDataUrl) {
+            document.getElementById("passportSlot").innerHTML =
+                `<img src="${data.passportDataUrl}" alt="Gambar pelajar" width="120" height="150">`;
+        }
+
+        setText("r_fname", data.fname);
+        setText("r_icno", data.icno);
+        setText("r_birthday", data.birthday);
+        setText("r_races", data.races);
+        setText("r_locbirth", data.locbirth);
+        setText("r_religion", data.religion);
+        setText("r_address", data.address);
+        setText("r_phones", `${data.housephone || "-"} / ${data.mobilephone || "-"}`);
+        setText(
+            "r_family",
+            `Anak ke-${data.countchild || "-"} (L: ${data.boysiblings || 0}, P: ${data.girlsiblings || 0}) · Penjaga: ${data.guardian || "-"}`
+        );
+        setText("r_nosijil", data.nosijil || "-");
+
+        setText("r_g1_nama", data.g1_nama);
+        setText("r_g1_meta", `K/P: ${data.g1_ic || "-"} · Tel: ${data.g1_phone || "-"} · Kerja: ${data.g1_job || "-"} · Pendapatan: RM ${data.g1_income || "0.00"}`);
+        setText("r_g2_nama", data.g2_nama);
+        setText("r_g2_meta", `K/P: ${data.g2_ic || "-"} · Tel: ${data.g2_phone || "-"} · Kerja: ${data.g2_job || "-"} · Pendapatan: RM ${data.g2_income || "0.00"}`);
+        setText("r_guardian_doc", data.guardianDocName || "Tiada fail");
+
+        const depBody = document.getElementById("r_dependents");
+        const deps = data.dependents || [];
+        depBody.innerHTML = deps.length
+            ? deps.map((d, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${d.nama || "-"}</td>
+              <td>${d.ic || "-"}</td>
+              <td>${d.tahun || "-"}</td>
+              <td>${d.sekolah || "-"}</td>
+            </tr>
+          `).join("")
+            : `<tr><td colspan="5">Tiada tanggungan disenaraikan.</td></tr>`;
+
+        const healthItems = [
+            ["1. Kulit Berjangkit", data.ques1],
+            ["2. Lelah / Asma", data.ques2],
+            ["3. Sawan", data.ques3],
+            ["4. Buah Pinggang", data.ques4],
+            ["5. Lemah Jantung", data.quest5 || data.ques5],
+            ["6. Penyakit Lain", data.ques6],
+            ["7. Alahan Ubat", data.ques7],
+            ["8. Alahan Makanan", data.ques8]
+        ];
+        document.getElementById("r_health_grid").innerHTML = healthItems
+            .map(([label, val]) => `<tr><th>${label}</th><td>${val || "-"}</td></tr>`)
+            .join("");
+        setText("r_health_doc", `Rekod kesihatan KKM: ${data.healthDocName || "Tiada fail"}`);
+
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const dl = document.getElementById("downloadJsonLink");
+        dl.href = URL.createObjectURL(blob);
+        dl.download = "permohonan_pendaftaran.json";
+    }
+
+   const approveBadge = document.getElementById("approveBadge");
+  const rejectBadge = document.getElementById("rejectBadge");
+
+  document.getElementById("approveBtn").addEventListener("click", () => {
+      approveBadge.hidden = false;
+      rejectBadge.hidden = true;
+  });
+
+  document.getElementById("rejectBtn").addEventListener("click", () => {
+      rejectBadge.hidden = false;
+      approveBadge.hidden = true;
+  });
+</script>
+</body>
+
+</html>
