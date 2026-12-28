@@ -53,7 +53,7 @@ function upload_file(string $field, string $targetDir, array $allowedExt, int $m
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PKAYIDJ OrphanCare</title>
-    <link rel="stylesheet" href="registration_user_style.css">
+    <link rel="stylesheet" href="../registration_user_style.css">
 </head>
 
 <body>

@@ -142,7 +142,7 @@ $status = strtolower((string) ($record['status'] ?? 'pending'));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=0.10">
     <title>PKAYIDJ OrphanCare</title>
-    <link rel="stylesheet" href="registration_staff_style.css">
+    <link rel="stylesheet" href="../registration_staff_style.css">
 </head>
 
 <body>

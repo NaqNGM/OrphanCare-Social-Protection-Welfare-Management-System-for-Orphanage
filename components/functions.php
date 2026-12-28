@@ -11,13 +11,15 @@ function unique_id()
     return $randomString;
 }
 
-function redirect($url) {
+function redirect($url)
+{
     header("Location: " . $url);
     exit();
 }
 
-function e($value) {
-    return(htmlspecialchars($value, ENT_QUOTES, 'UTF-8'));
+function e($value)
+{
+    return (htmlspecialchars($value, ENT_QUOTES, 'UTF-8'));
 }
 
 function staff_sidebar($active)
@@ -31,15 +33,15 @@ function staff_sidebar($active)
         'Applications' => '#',
         'Interviews' => 'staff_interview.php',
         'Appointments' => '#',
-        'Donations' => '#',
+        'Donations' => 'donation_staff.php',
         'Campaigns' => '#',
         'Announcements' => '#',
         'Requirements' => '#',
         'Notifications' => 'notifications.php',
     ];
-    ?>
+?>
     <aside class="sd-sidebar">
-        <img src="image/logo.png" alt="PKAYIDJ logo" class="sd-logo">
+        <img src="../image/logo.png" alt="PKAYIDJ logo" class="sd-logo">
         <nav class="sd-nav">
             <?php foreach ($menu as $label => $link): ?>
                 <a href="<?= $link ?>" class="<?= $label === $active ? 'active' : '' ?>"><?= $label ?></a>
@@ -53,7 +55,7 @@ function staff_sidebar($active)
             </form>
         </div>
     </aside>
-    <?php
+<?php
 }
 
 function guardian_sidebar($active)
@@ -69,9 +71,9 @@ function guardian_sidebar($active)
         'My profile' => 'guardian_profile.php',
         'My children' => 'guardian_my_children.php',
     ];
-    ?>
+?>
     <aside class="sd-sidebar">
-        <img src="image/logo.png" alt="PKAYIDJ logo" class="sd-logo">
+        <img src="../image/logo.png" alt="PKAYIDJ logo" class="sd-logo">
         <nav class="sd-nav">
             <?php foreach ($menu as $label => $link): ?>
                 <a href="<?= $link ?>" class="<?= $label === $active ? 'active' : '' ?>"><?= $label ?></a>
@@ -85,7 +87,7 @@ function guardian_sidebar($active)
             </form>
         </div>
     </aside>
-    <?php
+<?php
 }
 
 ?>
