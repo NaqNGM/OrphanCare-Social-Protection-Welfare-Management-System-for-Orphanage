@@ -36,6 +36,7 @@ try {
 
     $pendingDonations = $conn->query($pendingSql)->fetchColumn();
 } catch (PDOException $e) {
+    $campaigns = [];
     $totalReceived = 0;
     $successfulDonations = 0;
     $pendingDonations = 0;
