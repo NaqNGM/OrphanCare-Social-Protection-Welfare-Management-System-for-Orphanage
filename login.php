@@ -2,7 +2,7 @@
 session_start();
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
-$dsn = 'mysql:host=localhost;dbname=pkayidj;charset=utf8mb4';
+$dsn = 'mysql:host=localhost; port=3307;dbname=orphancaredb;charset=utf8mb4';
 $dbUser = 'root';
 $dbPass = '';
 
@@ -19,16 +19,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             $pdo = new PDO($dsn, $dbUser, $dbPass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            $stmt = $pdo->prepare('SELECT id, password_hash FROM users WHERE email = ?');
+            $stmt = $pdo->prepare('SELECT user_id, password_hash FROM users WHERE email = ?');
             $stmt->execute([$email]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($user && password_verify($password, $user['password_hash'])) {
                 session_regenerate_id(true);
-                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['user_id'] = $user['user_id'];
+                $_SESSION['user_type'] = $user['user_type'];
 
                 setcookie('remember_email', isset($_POST['remember']) ? $email : '', ['expires' => isset($_POST['remember']) ? time() + 60 * 60 * 24 * 30 : time() - 3600, 'httponly' => true, 'samesite' => 'Lax']);
-                header('Location: dashboard.php');
+                header('Location: ' . ($user['user_type'] === 'staff' ? 'staff_dashboard.php' : 'guardian_dashboard.php'));
                 exit;
             }
             $error = 'Incorrect email or password.';
@@ -69,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label for="email" class="form-label small fw-semibold">Alamat e-mel</label>
                 <div class="input-group input-group-lg mb-3">
                     <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
-                    <input type="email" class="form-control fs-6 <?= $invalid ? 'is-invalid' : '' ?>" id="email" name="email" value="<?= htmlspecialchars($email) ?>" placeholder="Masukkan almat e-mel anda" autocomplete="email" required>
+                    <input type="email" class="form-control fs-6 <?= $invalid ? 'is-invalid' : '' ?>" id="email" name="email" value="<?= htmlspecialchars($email) ?>" placeholder="Masukkan alamat e-mel anda" autocomplete="email" required>
                 </div>
 
                 <label for="password" class="form-label small fw-semibold">Kata laluan</label>
