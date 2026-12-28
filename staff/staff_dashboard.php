@@ -1,8 +1,8 @@
 <?php
 
-require_once __DIR__ . '/components/auth.php';
-require_once __DIR__ . '/components/connect.php';
-require_once __DIR__ . '/components/functions.php';
+require_once __DIR__ . '/../components/auth.php';
+require_once __DIR__ . '/../components/connect.php';
+require_once __DIR__ . '/../components/functions.php';
 
 // Log out 
 if (isset($_POST['logout'])) {
