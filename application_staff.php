@@ -1,5 +1,140 @@
-<!-- this code for registration result for staff only (anis') -->
+<?php
+require_once __DIR__ . '/components/auth.php';
+require_once __DIR__ . '/components/connect.php';
+require_once __DIR__ . '/components/alert.php';
+if (file_exists(__DIR__ . '/components/functions.php')) {
+    require_once __DIR__ . '/components/functions.php';
+}
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$role = function_exists('get_user_role') ? (string) get_user_role() : (string) ($_SESSION['role'] ?? '');
+if ($role !== '' && !in_array(strtolower($role), ['staff', 'admin'], true)) {
+    http_response_code(403);
+    exit('Akses staf sahaja.');
+}
+
+$ref = trim($_GET['ref'] ?? '');
+$appId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+$errors = [];
+$flashMessage = '';
+
+// 1. Handle staff Approve / Reject action (POST)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    $remarks = trim($_POST['staff_remarks'] ?? '');
+    $postId = (int) ($_POST['application_id'] ?? 0);
+
+    if (!in_array($action, ['approved', 'rejected'], true) || $postId <= 0) {
+        $errors[] = 'Tindakan atau ID permohonan tidak sah.';
+    } else {
+        try {
+            $stmt = $conn->prepare("
+                UPDATE application
+                SET status = :status,
+                    staff_remarks = :staff_remarks,
+                    updated_at = NOW()
+                WHERE id = :id
+            ");
+            $stmt->execute([
+                ':status' => $action,
+                ':staff_remarks' => $remarks !== '' ? $remarks : null,
+                ':id' => $postId,
+            ]);
+
+            $flashMessage = $action === 'approved'
+                ? 'Permohonan telah diluluskan.'
+                : 'Permohonan telah ditolak.';
+            $appId = $postId;
+        } catch (Throwable $e) {
+            $errors[] = 'Gagal mengemas kini status: ' . $e->getMessage();
+        }
+    }
+}
+
+// 2. Fetch application + sambungkan dgn record budak yg dah ada
+$record = null;
+try {
+    if ($appId > 0) {
+        $stmt = $conn->prepare("
+            SELECT a.*,
+                   c.full_name AS child_full_name,
+                   c.birth_certificate_no AS child_bc_no,
+                   c.dob AS child_dob_db,
+                   c.gender AS child_gender_db,
+                   c.health_notes,
+                   c.photo_path,
+                   c.relationship_to_guardian
+            FROM application a
+            LEFT JOIN children c ON c.id = a.child_id
+            WHERE a.id = :id
+            LIMIT 1
+        ");
+        $stmt->execute([':id' => $appId]);
+        $record = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } elseif ($ref !== '') {
+        $stmt = $conn->prepare("
+            SELECT a.*,
+                   c.full_name AS child_full_name,
+                   c.birth_certificate_no AS child_bc_no,
+                   c.dob AS child_dob_db,
+                   c.gender AS child_gender_db,
+                   c.health_notes,
+                   c.photo_path,
+                   c.relationship_to_guardian
+            FROM application a
+            LEFT JOIN children c ON c.id = a.child_id
+            WHERE a.reference_no = :ref
+            LIMIT 1
+        ");
+        $stmt->execute([':ref' => $ref]);
+        $record = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } else {
+        // Fallback: latest pending/submitted record for staff queue
+        $stmt = $conn->query("
+            SELECT a.*,
+                   c.full_name AS child_full_name,
+                   c.birth_certificate_no AS child_bc_no,
+                   c.dob AS child_dob_db,
+                   c.gender AS child_gender_db,
+                   c.health_notes,
+                   c.photo_path,
+                   c.relationship_to_guardian
+            FROM application a
+            LEFT JOIN children c ON c.id = a.child_id
+            ORDER BY a.id DESC
+            LIMIT 1
+        ");
+        $record = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+} catch (Throwable $e) {
+    $errors[] = 'Gagal memuatkan rekod permohonan: ' . $e->getMessage();
+}
+
+$remarksData = [];
+if (!empty($record['staff_remarks'])) {
+    $decoded = json_decode($record['staff_remarks'], true);
+    if (is_array($decoded)) {
+        $remarksData = $decoded;
+    }
+}
+
+$healthData = [];
+if (!empty($record['health_notes'])) {
+    $decodedHealth = json_decode($record['health_notes'], true);
+    if (is_array($decodedHealth)) {
+        $healthData = $decodedHealth;
+    }
+}
+
+$e = static fn($v): string => htmlspecialchars((string) ($v ?? '-'), ENT_QUOTES, 'UTF-8');
+$status = strtolower((string) ($record['status'] ?? 'pending'));
+?>
+
+<!-- this code for registration result for staff only (anis') -->
 <!DOCTYPE html>
 <html lang="mel">
 
@@ -193,96 +328,8 @@
     </div>
 </main>
 
-<script>
-    const raw = sessionStorage.getItem("pkayidj_registration");
-    const data = raw ? JSON.parse(raw) : null;
+<script src="registration_staff.js" defer></script>
 
-    const setText = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val || "-";
-    };
-
-    if (!data) {
-        setText("pageHeading", "Permohonan Pendaftaran (Tiada Data Tersimpan)");
-    } else {
-        const ref = data.refCode || "APP-0001 / PKAYIDJ-2026";
-        setText("pageHeading", `Permohonan Pendaftaran: ${data.fname || "-"}`);
-        setText("refCode", ref);
-        document.getElementById("refSearch").textContent = `RUJUKAN: ${ref}`;
-
-        if (data.passportDataUrl) {
-            document.getElementById("passportSlot").innerHTML =
-                `<img src="${data.passportDataUrl}" alt="Gambar pelajar" width="120" height="150">`;
-        }
-
-        setText("r_fname", data.fname);
-        setText("r_icno", data.icno);
-        setText("r_birthday", data.birthday);
-        setText("r_races", data.races);
-        setText("r_locbirth", data.locbirth);
-        setText("r_religion", data.religion);
-        setText("r_address", data.address);
-        setText("r_phones", `${data.housephone || "-"} / ${data.mobilephone || "-"}`);
-        setText(
-            "r_family",
-            `Anak ke-${data.countchild || "-"} (L: ${data.boysiblings || 0}, P: ${data.girlsiblings || 0}) · Penjaga: ${data.guardian || "-"}`
-        );
-        setText("r_nosijil", data.nosijil || "-");
-
-        setText("r_g1_nama", data.g1_nama);
-        setText("r_g1_meta", `K/P: ${data.g1_ic || "-"} · Tel: ${data.g1_phone || "-"} · Kerja: ${data.g1_job || "-"} · Pendapatan: RM ${data.g1_income || "0.00"}`);
-        setText("r_g2_nama", data.g2_nama);
-        setText("r_g2_meta", `K/P: ${data.g2_ic || "-"} · Tel: ${data.g2_phone || "-"} · Kerja: ${data.g2_job || "-"} · Pendapatan: RM ${data.g2_income || "0.00"}`);
-        setText("r_guardian_doc", data.guardianDocName || "Tiada fail");
-
-        const depBody = document.getElementById("r_dependents");
-        const deps = data.dependents || [];
-        depBody.innerHTML = deps.length
-            ? deps.map((d, i) => `
-            <tr>
-              <td>${i + 1}</td>
-              <td>${d.nama || "-"}</td>
-              <td>${d.ic || "-"}</td>
-              <td>${d.tahun || "-"}</td>
-              <td>${d.sekolah || "-"}</td>
-            </tr>
-          `).join("")
-            : `<tr><td colspan="5">Tiada tanggungan disenaraikan.</td></tr>`;
-
-        const healthItems = [
-            ["1. Kulit Berjangkit", data.ques1],
-            ["2. Lelah / Asma", data.ques2],
-            ["3. Sawan", data.ques3],
-            ["4. Buah Pinggang", data.ques4],
-            ["5. Lemah Jantung", data.quest5 || data.ques5],
-            ["6. Penyakit Lain", data.ques6],
-            ["7. Alahan Ubat", data.ques7],
-            ["8. Alahan Makanan", data.ques8]
-        ];
-        document.getElementById("r_health_grid").innerHTML = healthItems
-            .map(([label, val]) => `<tr><th>${label}</th><td>${val || "-"}</td></tr>`)
-            .join("");
-        setText("r_health_doc", `Rekod kesihatan KKM: ${data.healthDocName || "Tiada fail"}`);
-
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        const dl = document.getElementById("downloadJsonLink");
-        dl.href = URL.createObjectURL(blob);
-        dl.download = "permohonan_pendaftaran.json";
-    }
-
-   const approveBadge = document.getElementById("approveBadge");
-  const rejectBadge = document.getElementById("rejectBadge");
-
-  document.getElementById("approveBtn").addEventListener("click", () => {
-      approveBadge.hidden = false;
-      rejectBadge.hidden = true;
-  });
-
-  document.getElementById("rejectBtn").addEventListener("click", () => {
-      rejectBadge.hidden = false;
-      approveBadge.hidden = true;
-  });
-</script>
 </body>
 
 </html>
