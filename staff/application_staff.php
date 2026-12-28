@@ -1,9 +1,9 @@
 <?php
-require_once __DIR__ . '/components/auth.php';
-require_once __DIR__ . '/components/connect.php';
-require_once __DIR__ . '/components/alert.php';
-if (file_exists(__DIR__ . '/components/functions.php')) {
-    require_once __DIR__ . '/components/functions.php';
+require_once __DIR__ . '/../components/auth.php';
+require_once __DIR__ . '/../components/connect.php';
+require_once __DIR__ . '/../components/alert.php';
+if (file_exists(__DIR__ . '/../components/functions.php')) {
+    require_once __DIR__ . '/../components/functions.php';
 }
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -154,7 +154,7 @@ $status = strtolower((string) ($record['status'] ?? 'pending'));
                     <circle cx="30" cy="30" r="27" fill="seagreen" stroke="#14532d" stroke-width="3" />
                 </svg>
             </a>
-            
+
             <nav>
                 <ul>
                     <li><a href="home.html">Papan Utama</a></li>
@@ -202,7 +202,7 @@ $status = strtolower((string) ($record['status'] ?? 'pending'));
     <section>
         <h2>Seksyen A: Biodata Pelajar</h2>
         <p>Maklumat asas peribadi dan status kelahiran</p>
-        
+
         <div id="passportSlot">Tiada Gambar</div>
         <table border="1" cellpadding="6">
 
@@ -323,12 +323,12 @@ $status = strtolower((string) ($record['status'] ?? 'pending'));
     <hr>
 
     <div>
-        
+
         <button type="button" onclick="window.print()">Cetak / PDF</button>
     </div>
 </main>
 
-<script src="registration_staff.js" defer></script>
+<script src="/../js/registration_staff.js" defer></script>
 
 </body>
 
