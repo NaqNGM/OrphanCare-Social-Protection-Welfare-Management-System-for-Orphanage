@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/components/connect.php'; // bagi $conn
+require_once __DIR__ . '/components/connect.php'; 
 
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
