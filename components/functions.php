@@ -37,7 +37,7 @@ function staff_sidebar($active)
         'Campaigns' => '#',
         'Announcements' => '#',
         'Requirements' => '#',
-        'Notifications' => 'notifications.php',
+        'Notifications' => 'staff_notification.php',
     ];
 ?>
     <aside class="sd-sidebar">

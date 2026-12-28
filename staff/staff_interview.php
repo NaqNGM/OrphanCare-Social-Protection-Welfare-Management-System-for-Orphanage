@@ -269,343 +269,352 @@ function long_date($date)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?> | PKAYIDJ OrphanCare</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/user_style.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="../css/user_style.css?v=<?= time() ?>">
 </head>
 
 <body class="sd-body">
-<div class="sd">
+    <div class="sd">
 
-    <?php staff_sidebar('Interviews'); ?>
+        <?php staff_sidebar('Interviews'); ?>
 
-    <main class="sd-main iv">
+        <main class="sd-main iv">
 
-        <!-- Temporary error message while testing -->
-        <?php if ($db_error !== ''): ?>
-            <p style="color: red; padding: 10px 0;">
-                Database error: <?= e($db_error) ?>
-            </p>
-        <?php endif; ?>
-
-        <?php if (!$top): ?>
-            <a class="iv-btn" href="staff_interview.php<?= ($view === 'scheduled' && !empty($one['date'])) ? '?date=' . e($one['date']) : '' ?>">Back to interviews</a>
-        <?php endif; ?>
-
-        <header class="iv-top">
-            <div>
-                <small class="iv-crumb">STAFF PORTAL &nbsp;/&nbsp; ADMISSIONS</small>
-                <h1><?= e($title) ?></h1>
-                <p><?= e($subtitle) ?></p>
-            </div>
-            <?php if ($top): ?>
-                <div class="iv-tools">
-                    <span class="iv-date">🗓 <?= long_date($view === 'confirmation' ? ($one['date'] ?? $selected) : $selected) ?></span>
-                    <a class="iv-mail" href="staff_notification.php" aria-label="Notifications">✉</a>
-                </div>
+            <!-- Temporary error message while testing -->
+            <?php if ($db_error !== ''): ?>
+                <p style="color: red; padding: 10px 0;">
+                    Database error: <?= e($db_error) ?>
+                </p>
             <?php endif; ?>
-        </header>
 
-        <?php if ($view === 'schedule'): ?>
+            <?php if (!$top): ?>
+                <a class="iv-btn" href="staff_interview.php<?= ($view === 'scheduled' && !empty($one['date'])) ? '?date=' . e($one['date']) : '' ?>">Back to interviews</a>
+            <?php endif; ?>
 
-            <div class="iv-cols">
-                <section class="iv-card">
-                    <h2>Interview schedule</h2>
-                    <p class="iv-muted"><?= date('l, j F', strtotime($selected)) ?></p>
-
-                    <div class="iv-days">
-                        <?php foreach ($counts as $n => $count): $day = strtotime("+$n day", $monday); ?>
-                            <a href="?date=<?= date('Y-m-d', $day) ?>" class="<?= date('Y-m-d', $day) === $selected ? 'active' : '' ?>">
-                                <small><?= strtoupper(date('D', $day)) ?></small>
-                                <b><?= date('j', $day) ?></b>
-                                <small><?= $count ?> interview<?= $count === 1 ? '' : 's' ?></small>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <div class="iv-line">
-                        <h3>Today’s interviews <span class="iv-badge"><?= count($list) ?></span></h3>
-                        <input type="search" id="search" placeholder="Search applicant or reference" aria-label="Search">
-                    </div>
-
-                    <div class="iv-scroll">
-                        <table>
-                            <thead>
-                                <tr><th>TIME</th><th>APPLICANT</th><th>INTERVIEWER</th><th>STATUS / OUTCOME</th></tr>
-                            </thead>
-                            <tbody id="rows">
-                                <?php if (!empty($list)): ?>
-                                    <?php foreach ($list as $key => $i): ?>
-                                        <tr>
-                                            <td><b><?= e($i['start']) ?></b><small>to <?= e($i['end']) ?></small></td>
-                                            <td>
-                                                <a href="?view=details&ref=<?= e($key) ?>"><b><?= e($i['name']) ?></b></a>
-                                                <small><?= e($key) ?></small>
-                                            </td>
-                                            <td><?= e($i['staff']) ?></td>
-                                            <td>
-                                                <span class="iv-badge <?= $i['status'] === 'Completed' ? 'green' : '' ?>"><?= e($i['status']) ?></span>
-                                                <?php if ($i['status'] === 'Scheduled'): ?>
-                                                    <small><a href="?view=record&ref=<?= e($key) ?>">Record result</a></small>
-                                                <?php elseif ($i['result']): ?>
-                                                    <small><?= e($i['result']) ?></small>
-                                                <?php else: ?>
-                                                    <small><a href="?view=record&ref=<?= e($key) ?>">Record result</a></small>
-                                                <?php endif; ?>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr>
-                                        <td colspan="4" class="iv-muted">No interviews scheduled for <?= e(date('j F Y', strtotime($selected))) ?>.</td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="iv-line iv-muted">
-                        <span>Showing <?= count($list) ?> interview<?= count($list) === 1 ? '' : 's' ?> for <?= date('j M', strtotime($selected)) ?></span>
-                        <a href="?view=weekly&date=<?= e($selected) ?>">View full week &nbsp;→</a>
-                    </div>
-                </section>
-
-                <form class="iv-card iv-form" method="post" action="staff_interview.php">
-                    <div class="iv-form-head">
-                        <h2>Schedule an interview</h2>
-                        <p>Choose an applicant and reserve a time.</p>
-                    </div>
-                    <div class="iv-form-body">
-                        <label>Application
-                            <select name="ref" required>
-                                <?php if (!empty($applicants)): ?>
-                                    <?php foreach ($applicants as $key => $app): ?>
-                                        <option value="<?= e($key) ?>"><?= e("$key · {$app['name']}") ?></option>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <option value="">No applications waiting for interview</option>
-                                <?php endif; ?>
-                            </select>
-                        </label>
-                        <div class="iv-two">
-                            <label>Interview date <input type="date" name="date" value="<?= e($selected) ?>" required></label>
-                            <label>Time <input type="time" name="time" value="10:00" required></label>
-                        </div>
-                        <label>Assigned interviewer
-                            <select name="staff" required>
-                                <?php if (!empty($staffList)): ?>
-                                    <?php foreach ($staffList as $id => $name): ?>
-                                        <option value="<?= (int) $id ?>"><?= e($name) ?></option>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <option value="">No staff found</option>
-                                <?php endif; ?>
-                            </select>
-                        </label>
-                        <div class="iv-note">
-                            <strong>✉ &nbsp;Keep the guardian informed</strong>
-                            <p>An invitation with the interview details will be sent when you schedule (if the applicant has a registered account).</p>
-                        </div>
-                        <button class="iv-btn dark" name="action" value="review" <?= (empty($applicants) || empty($staffList)) ? 'disabled' : '' ?>>＋ &nbsp;Schedule &amp; send invitation</button>
-                    </div>
-                </form>
-            </div>
-
-        <?php elseif ($view === 'confirmation'): ?>
-
-            <div class="iv-success">
-                <i>✓</i>
+            <header class="iv-top">
                 <div>
-                    <h2>Interview scheduled.</h2>
-                    <p>The interview for <?= e($one['name']) ?> is booked<?= !empty($one['applicant_user_id']) ? ', and the guardian has been notified.' : '.' ?></p>
+                    <small class="iv-crumb">STAFF PORTAL &nbsp;/&nbsp; ADMISSIONS</small>
+                    <h1><?= e($title) ?></h1>
+                    <p><?= e($subtitle) ?></p>
                 </div>
-            </div>
-
-            <div class="iv-cols">
-                <section class="iv-card">
-                    <div class="iv-line"><h2>Interview details</h2><span class="iv-badge"><?= e($one['status']) ?></span></div>
-                    <hr>
-                    <small class="iv-crumb">APPLICANT</small>
-                    <h2 class="iv-big"><?= e($one['name']) ?></h2>
-                    <p class="iv-muted">Application reference · <?= e($ref) ?></p>
-                    <div class="iv-two">
-                        <div class="iv-box"><?php field('Interview date', date('l, j F Y', strtotime($one['date']))); ?></div>
-                        <div class="iv-box"><?php field('Start time', $one['start']); ?></div>
+                <?php if ($top): ?>
+                    <div class="iv-tools">
+                        <span class="iv-date">🗓 <?= long_date($view === 'confirmation' ? ($one['date'] ?? $selected) : $selected) ?></span>
+                        <a class="iv-mail" href="staff_notification.php" aria-label="Notifications">✉</a>
                     </div>
-                    <?php field('Assigned interviewer', $one['staff']); ?>
-                    <p class="iv-muted">The booking is now included in the interview schedule.</p>
-                </section>
+                <?php endif; ?>
+            </header>
 
-                <section class="iv-card">
-                    <h2>Guardian invitation</h2>
-                    <p><span class="iv-badge green">✓ &nbsp;<?= !empty($one['applicant_user_id']) ? 'Invitation sent' : 'No account linked' ?></span></p>
-                    <?php field('Recipient', trim($one['applicant_name'] . ($one['applicant_email'] ? ' · ' . $one['applicant_email'] : '')) ?: "Guardian linked to $ref"); ?>
-                    <div class="iv-box">
-                        <p><strong>✉ &nbsp;Interview invitation</strong></p>
-                        <p><?= e($one['name']) ?></p>
-                        <p class="iv-muted">
-                            <?= date('l, j F Y', strtotime($one['date'])) ?> at <?= e($one['start']) ?><br>
-                            Interviewer: <?= e($one['staff']) ?>
-                        </p>
+            <?php if ($view === 'schedule'): ?>
+
+                <div class="iv-cols">
+                    <section class="iv-card">
+                        <h2>Interview schedule</h2>
+                        <p class="iv-muted"><?= date('l, j F', strtotime($selected)) ?></p>
+
+                        <div class="iv-days">
+                            <?php foreach ($counts as $n => $count): $day = strtotime("+$n day", $monday); ?>
+                                <a href="?date=<?= date('Y-m-d', $day) ?>" class="<?= date('Y-m-d', $day) === $selected ? 'active' : '' ?>">
+                                    <small><?= strtoupper(date('D', $day)) ?></small>
+                                    <b><?= date('j', $day) ?></b>
+                                    <small><?= $count ?> interview<?= $count === 1 ? '' : 's' ?></small>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div class="iv-line">
+                            <h3>Today’s interviews <span class="iv-badge"><?= count($list) ?></span></h3>
+                            <input type="search" id="search" placeholder="Search applicant or reference" aria-label="Search">
+                        </div>
+
+                        <div class="iv-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>TIME</th>
+                                        <th>APPLICANT</th>
+                                        <th>INTERVIEWER</th>
+                                        <th>STATUS / OUTCOME</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rows">
+                                    <?php if (!empty($list)): ?>
+                                        <?php foreach ($list as $key => $i): ?>
+                                            <tr>
+                                                <td><b><?= e($i['start']) ?></b><small>to <?= e($i['end']) ?></small></td>
+                                                <td>
+                                                    <a href="?view=details&ref=<?= e($key) ?>"><b><?= e($i['name']) ?></b></a>
+                                                    <small><?= e($key) ?></small>
+                                                </td>
+                                                <td><?= e($i['staff']) ?></td>
+                                                <td>
+                                                    <span class="iv-badge <?= $i['status'] === 'Completed' ? 'green' : '' ?>"><?= e($i['status']) ?></span>
+                                                    <?php if ($i['status'] === 'Scheduled'): ?>
+                                                        <small><a href="?view=record&ref=<?= e($key) ?>">Record result</a></small>
+                                                    <?php elseif ($i['result']): ?>
+                                                        <small><?= e($i['result']) ?></small>
+                                                    <?php else: ?>
+                                                        <small><a href="?view=record&ref=<?= e($key) ?>">Record result</a></small>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <tr>
+                                            <td colspan="4" class="iv-muted">No interviews scheduled for <?= e(date('j F Y', strtotime($selected))) ?>.</td>
+                                        </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="iv-line iv-muted">
+                            <span>Showing <?= count($list) ?> interview<?= count($list) === 1 ? '' : 's' ?> for <?= date('j M', strtotime($selected)) ?></span>
+                            <a href="?view=weekly&date=<?= e($selected) ?>">View full week &nbsp;→</a>
+                        </div>
+                    </section>
+
+                    <form class="iv-card iv-form" method="post" action="staff_interview.php">
+                        <div class="iv-form-head">
+                            <h2>Schedule an interview</h2>
+                            <p>Choose an applicant and reserve a time.</p>
+                        </div>
+                        <div class="iv-form-body">
+                            <label>Application
+                                <select name="ref" required>
+                                    <?php if (!empty($applicants)): ?>
+                                        <?php foreach ($applicants as $key => $app): ?>
+                                            <option value="<?= e($key) ?>"><?= e("$key · {$app['name']}") ?></option>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <option value="">No applications waiting for interview</option>
+                                    <?php endif; ?>
+                                </select>
+                            </label>
+                            <div class="iv-two">
+                                <label>Interview date <input type="date" name="date" value="<?= e($selected) ?>" required></label>
+                                <label>Time <input type="time" name="time" value="10:00" required></label>
+                            </div>
+                            <label>Assigned interviewer
+                                <select name="staff" required>
+                                    <?php if (!empty($staffList)): ?>
+                                        <?php foreach ($staffList as $id => $name): ?>
+                                            <option value="<?= (int) $id ?>"><?= e($name) ?></option>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <option value="">No staff found</option>
+                                    <?php endif; ?>
+                                </select>
+                            </label>
+                            <div class="iv-note">
+                                <strong>✉ &nbsp;Keep the guardian informed</strong>
+                                <p>An invitation with the interview details will be sent when you schedule (if the applicant has a registered account).</p>
+                            </div>
+                            <button class="iv-btn dark" name="action" value="review" <?= (empty($applicants) || empty($staffList)) ? 'disabled' : '' ?>>＋ &nbsp;Schedule &amp; send invitation</button>
+                        </div>
+                    </form>
+                </div>
+
+            <?php elseif ($view === 'confirmation'): ?>
+
+                <div class="iv-success">
+                    <i>✓</i>
+                    <div>
+                        <h2>Interview scheduled.</h2>
+                        <p>The interview for <?= e($one['name']) ?> is booked<?= !empty($one['applicant_user_id']) ? ', and the guardian has been notified.' : '.' ?></p>
                     </div>
-                    <p class="iv-muted">
-                        <?= !empty($one['applicant_user_id'])
-                            ? 'The interview details have been saved in the notifications table.'
-                            : 'This application has no linked user account, so no portal notification was created.' ?>
-                    </p>
-                    <a href="staff_notification.php">View notification &nbsp;→</a>
-                </section>
-            </div>
+                </div>
 
-            <div class="iv-actions">
-                <a class="iv-btn" href="staff_interview.php">＋ &nbsp;Schedule another</a>
-                <a class="iv-btn dark" href="?date=<?= e($one['date']) ?>">→ &nbsp;Back to interviews</a>
-            </div>
+                <div class="iv-cols">
+                    <section class="iv-card">
+                        <div class="iv-line">
+                            <h2>Interview details</h2><span class="iv-badge"><?= e($one['status']) ?></span>
+                        </div>
+                        <hr>
+                        <small class="iv-crumb">APPLICANT</small>
+                        <h2 class="iv-big"><?= e($one['name']) ?></h2>
+                        <p class="iv-muted">Application reference · <?= e($ref) ?></p>
+                        <div class="iv-two">
+                            <div class="iv-box"><?php field('Interview date', date('l, j F Y', strtotime($one['date']))); ?></div>
+                            <div class="iv-box"><?php field('Start time', $one['start']); ?></div>
+                        </div>
+                        <?php field('Assigned interviewer', $one['staff']); ?>
+                        <p class="iv-muted">The booking is now included in the interview schedule.</p>
+                    </section>
 
-        <?php elseif ($view === 'weekly'): ?>
-
-            <div class="iv-cols week">
-                <section class="iv-card">
-                    <h2>This week at a glance</h2>
-                    <?php foreach ($counts as $n => $count): $day = strtotime("+$n day", $monday); ?>
-                        <?php field(date('l, j F', $day), $count . ($count === 1 ? ' interview' : ' interviews')); ?>
-                    <?php endforeach; ?>
-                </section>
-
-                <section class="iv-card">
-                    <h2><?= e(date('j F', $monday) . ' – ' . date('j F', $sunday)) ?></h2>
-                    <p>Select an interview to view its details.</p>
-                    <?php if (!empty($weekInterviews)): ?>
-                        <?php foreach ($weekInterviews as $key => $i): ?>
-                            <?php $label = $i['status'] === 'Scheduled' ? 'Invitation sent' : ($i['result'] ?: 'Record result'); ?>
-                            <a class="iv-item" href="?view=<?= $label === 'Record result' ? 'record' : 'details' ?>&ref=<?= e($key) ?>">
-                                <b><?= e($i['start'] . ' – ' . $i['end']) ?></b>
-                                <span><strong><?= e($i['name']) ?></strong><small><?= e(date('j M', strtotime($i['date'])) . ' · ' . $key . ' · ' . $i['staff']) ?></small></span>
-                                <b><?= e($label) ?></b>
-                            </a>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <p class="iv-muted">No interviews scheduled during this week.</p>
-                    <?php endif; ?>
-                </section>
-            </div>
-
-        <?php else: ?>
-
-            <div class="iv-cols side">
-                <section class="iv-card">
-                    <?php if ($view === 'review'): $d = $_SESSION['draft']; ?>
-
-                        <h2><?= e($applicants[$d['ref']]['name']) ?></h2>
-                        <?php field('Application reference', $d['ref']); ?>
-                        <?php field('Interview date', long_date($d['date'])); ?>
-                        <?php field('Time', $d['time']); ?>
-                        <?php field('Assigned interviewer', $d['staff']); ?>
-                        <form method="post" action="staff_interview.php">
-                            <button class="iv-btn dark" name="action" value="confirm">Confirm &amp; send invitation</button>
-                            <a class="iv-btn" href="staff_interview.php">Cancel</a>
-                        </form>
-
-                    <?php elseif ($view === 'scheduled'): ?>
-
-                        <h2><?= !empty($one['applicant_user_id']) ? 'Invitation sent' : 'Interview scheduled' ?></h2>
-                        <?php field('Applicant', $one['name'] . ' · ' . $ref); ?>
-                        <?php field('Date and time', long_date($one['date']) . ' · ' . $one['start']); ?>
-                        <?php field('Interviewer', $one['staff']); ?>
+                    <section class="iv-card">
+                        <h2>Guardian invitation</h2>
+                        <p><span class="iv-badge green">✓ &nbsp;<?= !empty($one['applicant_user_id']) ? 'Invitation sent' : 'No account linked' ?></span></p>
+                        <?php field('Recipient', trim($one['applicant_name'] . ($one['applicant_email'] ? ' · ' . $one['applicant_email'] : '')) ?: "Guardian linked to $ref"); ?>
+                        <div class="iv-box">
+                            <p><strong>✉ &nbsp;Interview invitation</strong></p>
+                            <p><?= e($one['name']) ?></p>
+                            <p class="iv-muted">
+                                <?= date('l, j F Y', strtotime($one['date'])) ?> at <?= e($one['start']) ?><br>
+                                Interviewer: <?= e($one['staff']) ?>
+                            </p>
+                        </div>
                         <p class="iv-muted">
                             <?= !empty($one['applicant_user_id'])
-                                ? 'The guardian invitation has been saved in notifications.'
-                                : 'No linked guardian account was found, so only the interview row was saved.' ?>
+                                ? 'The interview details have been saved in the notifications table.'
+                                : 'This application has no linked user account, so no portal notification was created.' ?>
                         </p>
-                        <div class="iv-stack">
-                            <a class="iv-btn dark" href="?date=<?= e($one['date']) ?>">Return to interviews</a>
-                            <a class="iv-btn" href="?view=confirmation&ref=<?= e($ref) ?>">View confirmation</a>
-                        </div>
+                        <a href="staff_notification.php">View notification &nbsp;→</a>
+                    </section>
+                </div>
 
-                    <?php elseif ($view === 'saved'): ?>
+                <div class="iv-actions">
+                    <a class="iv-btn" href="staff_interview.php">＋ &nbsp;Schedule another</a>
+                    <a class="iv-btn dark" href="?date=<?= e($one['date']) ?>">→ &nbsp;Back to interviews</a>
+                </div>
 
-                        <h2><?= e($one['name']) ?></h2>
-                        <?php field('Application reference', $ref); ?>
-                        <?php field('Recorded outcome', $one['result'] ?: 'Pending'); ?>
-                        <?php field('Assigned interviewer', $one['staff']); ?>
-                        <div class="iv-stack">
-                            <a class="iv-btn dark" href="staff_interview.php?date=<?= e($one['date']) ?>">Return to interviews</a>
-                            <a class="iv-btn" href="?view=record&ref=<?= e($ref) ?>">Edit result</a>
-                        </div>
+            <?php elseif ($view === 'weekly'): ?>
 
-                    <?php else: ?>
+                <div class="iv-cols week">
+                    <section class="iv-card">
+                        <h2>This week at a glance</h2>
+                        <?php foreach ($counts as $n => $count): $day = strtotime("+$n day", $monday); ?>
+                            <?php field(date('l, j F', $day), $count . ($count === 1 ? ' interview' : ' interviews')); ?>
+                        <?php endforeach; ?>
+                    </section>
 
-                        <h2><?= e($one['name']) ?></h2>
-                        <?php field('Application reference', $ref); ?>
-                        <div class="iv-two">
-                            <?php field('Interview date', long_date($one['date'])); ?>
-                            <?php field('Time', $one['start'] . ' – ' . $one['end']); ?>
-                        </div>
-                        <?php field('Assigned interviewer', $one['staff']); ?>
-                        <?php field('Interview status', $one['status']); ?>
+                    <section class="iv-card">
+                        <h2><?= e(date('j F', $monday) . ' – ' . date('j F', $sunday)) ?></h2>
+                        <p>Select an interview to view its details.</p>
+                        <?php if (!empty($weekInterviews)): ?>
+                            <?php foreach ($weekInterviews as $key => $i): ?>
+                                <?php $label = $i['status'] === 'Scheduled' ? 'Invitation sent' : ($i['result'] ?: 'Record result'); ?>
+                                <a class="iv-item" href="?view=<?= $label === 'Record result' ? 'record' : 'details' ?>&ref=<?= e($key) ?>">
+                                    <b><?= e($i['start'] . ' – ' . $i['end']) ?></b>
+                                    <span><strong><?= e($i['name']) ?></strong><small><?= e(date('j M', strtotime($i['date'])) . ' · ' . $key . ' · ' . $i['staff']) ?></small></span>
+                                    <b><?= e($label) ?></b>
+                                </a>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p class="iv-muted">No interviews scheduled during this week.</p>
+                        <?php endif; ?>
+                    </section>
+                </div>
 
-                        <?php if ($view === 'details'): ?>
-                            <?php field('Outcome', $one['status'] === 'Scheduled' ? 'Invitation sent' : ($one['result'] ?: 'Pending')); ?>
+            <?php else: ?>
+
+                <div class="iv-cols side">
+                    <section class="iv-card">
+                        <?php if ($view === 'review'): $d = $_SESSION['draft']; ?>
+
+                            <h2><?= e($applicants[$d['ref']]['name']) ?></h2>
+                            <?php field('Application reference', $d['ref']); ?>
+                            <?php field('Interview date', long_date($d['date'])); ?>
+                            <?php field('Time', $d['time']); ?>
+                            <?php field('Assigned interviewer', $d['staff']); ?>
+                            <form method="post" action="staff_interview.php">
+                                <button class="iv-btn dark" name="action" value="confirm">Confirm &amp; send invitation</button>
+                                <a class="iv-btn" href="staff_interview.php">Cancel</a>
+                            </form>
+
+                        <?php elseif ($view === 'scheduled'): ?>
+
+                            <h2><?= !empty($one['applicant_user_id']) ? 'Invitation sent' : 'Interview scheduled' ?></h2>
+                            <?php field('Applicant', $one['name'] . ' · ' . $ref); ?>
+                            <?php field('Date and time', long_date($one['date']) . ' · ' . $one['start']); ?>
+                            <?php field('Interviewer', $one['staff']); ?>
+                            <p class="iv-muted">
+                                <?= !empty($one['applicant_user_id'])
+                                    ? 'The guardian invitation has been saved in notifications.'
+                                    : 'No linked guardian account was found, so only the interview row was saved.' ?>
+                            </p>
                             <div class="iv-stack">
-                                <a class="iv-btn dark" href="?view=record&ref=<?= e($ref) ?>">Record / edit result</a>
+                                <a class="iv-btn dark" href="?date=<?= e($one['date']) ?>">Return to interviews</a>
                                 <a class="iv-btn" href="?view=confirmation&ref=<?= e($ref) ?>">View confirmation</a>
                             </div>
+
+                        <?php elseif ($view === 'saved'): ?>
+
+                            <h2><?= e($one['name']) ?></h2>
+                            <?php field('Application reference', $ref); ?>
+                            <?php field('Recorded outcome', $one['result'] ?: 'Pending'); ?>
+                            <?php field('Assigned interviewer', $one['staff']); ?>
+                            <div class="iv-stack">
+                                <a class="iv-btn dark" href="staff_interview.php?date=<?= e($one['date']) ?>">Return to interviews</a>
+                                <a class="iv-btn" href="?view=record&ref=<?= e($ref) ?>">Edit result</a>
+                            </div>
+
                         <?php else: ?>
-                            <form method="post" action="staff_interview.php">
-                                <input type="hidden" name="ref" value="<?= e($ref) ?>">
-                                <h3>Select an outcome</h3>
-                                <div class="iv-choices">
-                                    <?php foreach (['Passed', 'Not passed', 'Pending'] as $option): ?>
-                                        <label>
-                                            <input type="radio" name="outcome" value="<?= $option ?>" <?= $option === ($one['result'] ?: 'Passed') ? 'checked' : '' ?>>
-                                            <span><?= $option ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
+
+                            <h2><?= e($one['name']) ?></h2>
+                            <?php field('Application reference', $ref); ?>
+                            <div class="iv-two">
+                                <?php field('Interview date', long_date($one['date'])); ?>
+                                <?php field('Time', $one['start'] . ' – ' . $one['end']); ?>
+                            </div>
+                            <?php field('Assigned interviewer', $one['staff']); ?>
+                            <?php field('Interview status', $one['status']); ?>
+
+                            <?php if ($view === 'details'): ?>
+                                <?php field('Outcome', $one['status'] === 'Scheduled' ? 'Invitation sent' : ($one['result'] ?: 'Pending')); ?>
+                                <div class="iv-stack">
+                                    <a class="iv-btn dark" href="?view=record&ref=<?= e($ref) ?>">Record / edit result</a>
+                                    <a class="iv-btn" href="?view=confirmation&ref=<?= e($ref) ?>">View confirmation</a>
                                 </div>
-                                <div class="iv-field"><small>Selected outcome</small><p id="chosen"><?= e($one['result'] ?: 'Passed') ?></p></div>
-                                <button class="iv-btn dark" name="action" value="save">Save interview result</button>
-                            </form>
-                        <?php endif; ?>
+                            <?php else: ?>
+                                <form method="post" action="staff_interview.php">
+                                    <input type="hidden" name="ref" value="<?= e($ref) ?>">
+                                    <h3>Select an outcome</h3>
+                                    <div class="iv-choices">
+                                        <?php foreach (['Passed', 'Not passed', 'Pending'] as $option): ?>
+                                            <label>
+                                                <input type="radio" name="outcome" value="<?= $option ?>" <?= $option === ($one['result'] ?: 'Passed') ? 'checked' : '' ?>>
+                                                <span><?= $option ?></span>
+                                            </label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <div class="iv-field"><small>Selected outcome</small>
+                                        <p id="chosen"><?= e($one['result'] ?: 'Passed') ?></p>
+                                    </div>
+                                    <button class="iv-btn dark" name="action" value="save">Save interview result</button>
+                                </form>
+                            <?php endif; ?>
 
+                        <?php endif; ?>
+                    </section>
+
+                    <?php
+                    $notes = [
+                        'record'    => ['Record the decision', 'Choose an outcome, then save it to update the interview record.'],
+                        'review'    => ['Keep the guardian informed', 'An invitation with the interview details will be sent when you confirm.'],
+                        'scheduled' => ['Outside the current week', 'This interview is on ' . date('j F', strtotime($one['date'] ?? 'now')) . '. The current week covers ' . date('j F', $thisMonday) . ' – ' . date('j F', $thisSunday) . '.'],
+                    ];
+                    if ($view === 'scheduled' && ($one['date'] ?? '') >= $thisWeekStart && ($one['date'] ?? '') <= $thisWeekEnd) {
+                        unset($notes['scheduled']);
+                    }
+                    ?>
+                    <?php if (isset($notes[$view])): ?>
+                        <aside class="iv-card">
+                            <h2><?= e($notes[$view][0]) ?></h2>
+                            <p class="iv-muted"><?= e($notes[$view][1]) ?></p>
+                            <?php if ($view === 'record'): ?>
+                                <a class="iv-btn" href="?view=weekly&date=<?= e($one['date'] ?? $selected) ?>">View weekly overview</a>
+                            <?php endif; ?>
+                        </aside>
                     <?php endif; ?>
-                </section>
+                </div>
 
-                <?php
-                $notes = [
-                    'record'    => ['Record the decision', 'Choose an outcome, then save it to update the interview record.'],
-                    'review'    => ['Keep the guardian informed', 'An invitation with the interview details will be sent when you confirm.'],
-                    'scheduled' => ['Outside the current week', 'This interview is on ' . date('j F', strtotime($one['date'] ?? 'now')) . '. The current week covers ' . date('j F', $thisMonday) . ' – ' . date('j F', $thisSunday) . '.'],
-                ];
-                if ($view === 'scheduled' && ($one['date'] ?? '') >= $thisWeekStart && ($one['date'] ?? '') <= $thisWeekEnd) {
-                    unset($notes['scheduled']);
-                }
-                ?>
-                <?php if (isset($notes[$view])): ?>
-                    <aside class="iv-card">
-                        <h2><?= e($notes[$view][0]) ?></h2>
-                        <p class="iv-muted"><?= e($notes[$view][1]) ?></p>
-                        <?php if ($view === 'record'): ?>
-                            <a class="iv-btn" href="?view=weekly&date=<?= e($one['date'] ?? $selected) ?>">View weekly overview</a>
-                        <?php endif; ?>
-                    </aside>
-                <?php endif; ?>
-            </div>
+            <?php endif; ?>
 
-        <?php endif; ?>
+        </main>
+    </div>
 
-    </main>
-</div>
+    <script>
+        // Search the table
+        document.getElementById('search')?.addEventListener('input', e => {
+            const term = e.target.value.trim().toLowerCase();
+            document.querySelectorAll('#rows tr').forEach(tr => tr.hidden = !tr.textContent.toLowerCase().includes(term));
+        });
 
-<script>
-// Search the table
-document.getElementById('search')?.addEventListener('input', e => {
-    const term = e.target.value.trim().toLowerCase();
-    document.querySelectorAll('#rows tr').forEach(tr => tr.hidden = !tr.textContent.toLowerCase().includes(term));
-});
-
-// Show the chosen outcome
-document.querySelectorAll('[name="outcome"]').forEach(radio => {
-    radio.addEventListener('change', () => document.getElementById('chosen').textContent = radio.value);
-});
-</script>
+        // Show the chosen outcome
+        document.querySelectorAll('[name="outcome"]').forEach(radio => {
+            radio.addEventListener('change', () => document.getElementById('chosen').textContent = radio.value);
+        });
+    </script>
 </body>
 
 </html>
