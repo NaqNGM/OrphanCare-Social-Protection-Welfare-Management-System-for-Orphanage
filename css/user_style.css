@@ -1117,3 +1117,33 @@ body.sd-body { margin: 0; padding: 0; background: #eee; }
 }
 
 /* ===== END OF STAFF DONATION MANAGEMENT ===== */
+
+/* ===== GUARDIAN REGISTRATION PAGE =====*/
+
+.registration-guardian {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+/* Main content area */
+.registration-guardian .content-area main {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 24px 28px 36px;
+}
+
+/* Registration form sections */
+.registration-guardian .content-area main > form > section {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #dbe3ec;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin: 0 auto 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}

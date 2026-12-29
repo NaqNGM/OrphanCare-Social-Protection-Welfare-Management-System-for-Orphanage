@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../components/auth.php';
-require_once __DIR__ . '/../components/connect.php';
-require_once __DIR__ . '/../components/alert.php';
-require_once __DIR__ . '/../components/functions.php';
+require_once __DIR__ . '/components/auth.php';
+require_once __DIR__ . '/components/connect.php';
+require_once __DIR__ . '/components/alert.php';
+require_once __DIR__ . '/components/functions.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -53,10 +53,11 @@ function upload_file(string $field, string $targetDir, array $allowedExt, int $m
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PKAYIDJ OrphanCare</title>
-    <link rel="stylesheet" href="../registration_user_style.css">
+    <link rel="stylesheet" href="css/user_style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="registration-guardian">
     <?php require_once __DIR__ . '/components/header.php'; ?>
 
     <div class="content-area">
