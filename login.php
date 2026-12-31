@@ -1,10 +1,8 @@
 <?php
 session_start();
-$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+require_once __DIR__ . '/components/connect.php'; 
 
-$dsn = 'mysql:host=localhost; port=3307;dbname=orphancaredb;charset=utf8mb4';
-$dbUser = 'root';
-$dbPass = '';
+$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
 $error = '';
 $invalid = false;
@@ -18,17 +16,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Session expired. Please try again.';
     } else {
         try {
-            $pdo = new PDO($dsn, $dbUser, $dbPass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            $stmt = $pdo->prepare('SELECT user_id, password_hash, user_type FROM users WHERE email = ?');
+            $stmt = $conn->prepare("SELECT user_id, full_name, password_hash, user_type FROM users WHERE email = ? AND status = 'active'");
             $stmt->execute([$email]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($user && password_verify($password, $user['password_hash'])) {
                 session_regenerate_id(true);
                 $_SESSION['user_id'] = $user['user_id'];
+                $_SESSION['user_name'] = $user['full_name'];
                 $_SESSION['user_type'] = $user['user_type'];
 
-                setcookie('remember_email', isset($_POST['remember']) ? $email : '', ['expires' => isset($_POST['remember']) ? time() + 60 * 60 * 24 * 30 : time() - 3600, 'httponly' => true, 'samesite' => 'Lax']);
+                setcookie('remember_email', isset($_POST['remember']) ? $email : '', [
+                    'expires' => isset($_POST['remember']) ? time() + 60 * 60 * 24 * 30 : time() - 3600,
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ]);
+
                 header('Location: ' . ($user['user_type'] === 'staff' ? 'staff_dashboard.php' : 'guardian_dashboard.php'));
                 exit;
             }
