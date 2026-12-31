@@ -503,290 +503,291 @@ $steps = ['account' => 1, 'child' => 2, 'check' => 3];
 </head>
 
 <body class="sd-body">
-<div class="sd adm">
+    <div class="sd adm">
 
-    <?php staff_sidebar('Admission'); ?>
+        <?php staff_sidebar('Admission'); ?>
 
-    <main class="sd-main ad">
+        <main class="sd-main ad">
 
-        <!-- Temporary error message while testing (remove after it works) -->
-        <?php if ($db_error !== ''): ?>
-            <p style="color: red; padding: 10px 0;">
-                Database error: <?= e($db_error) ?>
-            </p>
-        <?php endif; ?>
+            <!-- Temporary error message while testing (remove after it works) -->
+            <?php if ($db_error !== ''): ?>
+                <p style="color: red; padding: 10px 0;">
+                    Database error: <?= e($db_error) ?>
+                </p>
+            <?php endif; ?>
 
-        <h1><?= e($titles[$page][0]) ?></h1>
-        <p class="ad-sub"><?= e($titles[$page][1]) ?></p>
+            <h1><?= e($titles[$page][0]) ?></h1>
+            <p class="ad-sub"><?= e($titles[$page][1]) ?></p>
 
-        <?php if ($message !== ''): ?>
-            <p class="ad-alert"><?= e($message) ?></p>
-        <?php endif; ?>
+            <?php if ($message !== ''): ?>
+                <p class="ad-alert"><?= e($message) ?></p>
+            <?php endif; ?>
 
-        <?php if (isset($steps[$page])): ?>
-            <ol class="ad-steps">
-                <?php foreach (['Guardian account', 'Child details', 'Check and create'] as $i => $label): ?>
-                    <li class="<?= $i < $steps[$page] ? 'done' : '' ?> <?= $i + 1 === $steps[$page] ? 'now' : '' ?>"><?= ($i + 1) . '. ' . $label ?></li>
-                <?php endforeach; ?>
-            </ol>
-        <?php endif; ?>
-
-        <?php if ($page === 'list'): ?>
-
-            <section class="ad-card">
-                <h2>Ready to register</h2>
-                <label>Search by name, IC number or phone
-                    <input type="search" id="search" placeholder="For example, 900215045124">
-                </label>
-
-                <?php if (!empty($readyList)): ?>
-                    <?php foreach ($readyList as $row): ?>
-                        <?php
-                        $isExisting  = !empty($row['existing']);
-                        $displayName = $isExisting ? $row['existing']['full_name'] : $row['applicant_name'];
-                        $searchText  = $displayName . ' ' . $row['applicant_ic'] . ' ' . $row['applicant_phone'] . ' ' . ($row['child_name'] ?? '') . ' ' . $row['reference_no'];
-                        $childLabel  = !empty($row['child_name']) ? $row['child_name'] : 'Child';
-                        ?>
-                        <div class="ad-row ad-family" data-search="<?= e($searchText) ?>">
-                            <div>
-                                <strong><?= e($displayName) ?></strong>
-                                <span><?= e(($isExisting ? 'Existing guardian. New child: ' : 'New guardian. Child: ') . $childLabel . '. Application ' . $row['reference_no']) ?></span>
-                            </div>
-                            <a class="ad-btn blue" href="?page=<?= $isExisting ? 'add' : 'account' ?>&amp;app=<?= (int) $row['application_id'] ?>"><?= $isExisting ? 'Add child' : 'Create account' ?></a>
-                        </div>
+            <?php if (isset($steps[$page])): ?>
+                <ol class="ad-steps">
+                    <?php foreach (['Guardian account', 'Child details', 'Check and create'] as $i => $label): ?>
+                        <li class="<?= $i < $steps[$page] ? 'done' : '' ?> <?= $i + 1 === $steps[$page] ? 'now' : '' ?>"><?= ($i + 1) . '. ' . $label ?></li>
                     <?php endforeach; ?>
-                <?php else: ?>
-                    <p class="ad-muted">No families are waiting for registration right now.</p>
-                <?php endif; ?>
+                </ol>
+            <?php endif; ?>
 
-                <p class="ad-muted" id="no-result" hidden>No family found.</p>
-            </section>
+            <?php if ($page === 'list'): ?>
 
-        <?php elseif ($page === 'account' && $app): ?>
+                <section class="ad-card">
+                    <h2>Ready to register</h2>
+                    <label>Search by name, IC number or phone
+                        <input type="search" id="search" placeholder="For example, 900215045124">
+                    </label>
 
-            <form method="post" action="?page=account&amp;app=<?= $appId ?>">
-                <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
-                <input type="hidden" name="action" value="save_account">
+                    <?php if (!empty($readyList)): ?>
+                        <?php foreach ($readyList as $row): ?>
+                            <?php
+                            $isExisting  = !empty($row['existing']);
+                            $displayName = $isExisting ? $row['existing']['full_name'] : $row['applicant_name'];
+                            $searchText  = $displayName . ' ' . $row['applicant_ic'] . ' ' . $row['applicant_phone'] . ' ' . ($row['child_name'] ?? '') . ' ' . $row['reference_no'];
+                            $childLabel  = !empty($row['child_name']) ? $row['child_name'] : 'Child';
+                            ?>
+                            <div class="ad-row ad-family" data-search="<?= e($searchText) ?>">
+                                <div>
+                                    <strong><?= e($displayName) ?></strong>
+                                    <span><?= e(($isExisting ? 'Existing guardian. New child: ' : 'New guardian. Child: ') . $childLabel . '. Application ' . $row['reference_no']) ?></span>
+                                </div>
+                                <a class="ad-btn blue" href="?page=<?= $isExisting ? 'add' : 'account' ?>&amp;app=<?= (int) $row['application_id'] ?>"><?= $isExisting ? 'Add child' : 'Create account' ?></a>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p class="ad-muted">No families are waiting for registration right now.</p>
+                    <?php endif; ?>
+
+                    <p class="ad-muted" id="no-result" hidden>No family found.</p>
+                </section>
+
+            <?php elseif ($page === 'account' && $app): ?>
+
+                <form method="post" action="?page=account&amp;app=<?= $appId ?>">
+                    <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
+                    <input type="hidden" name="action" value="save_account">
+                    <section class="ad-card">
+                        <h2>Guardian</h2>
+                        <label>Full name <input name="name" maxlength="100" value="<?= e($gForm['name']) ?>" required></label>
+                        <div class="ad-two">
+                            <label>IC number <input name="ic" maxlength="14" placeholder="e.g. 900215045124" value="<?= e($gForm['ic']) ?>" required></label>
+                            <label>Phone <input name="phone" maxlength="15" value="<?= e($gForm['phone']) ?>" required></label>
+                        </div>
+                        <label>Email (used to log in) <input type="email" name="email" maxlength="100" value="<?= e($gForm['email']) ?>" required></label>
+                        <label>Address <input name="address" value="<?= e($gForm['address']) ?>" placeholder="House number, street, town, postcode"></label>
+                    </section>
+                    <section class="ad-card">
+                        <h2>Temporary password</h2>
+                        <div class="ad-password">
+                            <label>Password <input id="password" name="password" value="<?= e($gForm['password']) ?>" readonly></label>
+                        </div>
+                        <p class="ad-muted">The guardian must change it at first login.</p>
+                    </section>
+                    <div class="ad-actions">
+                        <a class="ad-btn" href="admission.php">Cancel</a>
+                        <button class="ad-btn blue">Next: child details</button>
+                    </div>
+                </form>
+
+            <?php elseif (($page === 'child' || $page === 'add') && $app): ?>
+
+                <form method="post" enctype="multipart/form-data" action="?page=<?= e($page) ?>&amp;app=<?= $appId ?>">
+                    <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
+                    <input type="hidden" name="action" value="<?= $page === 'add' ? 'add_child' : 'save_child' ?>">
+                    <section class="ad-card">
+                        <h2>About the child</h2>
+                        <label>Full name <input name="child_name" maxlength="100" value="<?= e($cForm['child_name']) ?>" required></label>
+                        <div class="ad-two">
+                            <label>Birth certificate number <input name="cert" maxlength="20" value="<?= e($cForm['cert']) ?>" required></label>
+                            <label>Date of birth <input type="date" name="dob" value="<?= e($cForm['dob']) ?>" required></label>
+                            <label>Gender
+                                <select name="gender" required>
+                                    <option value="">Select</option>
+                                    <?php foreach ($genders as $val => $label): ?>
+                                        <option value="<?= e($val) ?>" <?= $cForm['gender'] === $val ? 'selected' : '' ?>><?= e($label) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                            <label>Relationship to guardian <input name="relationship" maxlength="50" value="<?= e($cForm['relationship']) ?>" placeholder="For example, mother"></label>
+                        </div>
+                    </section>
+                    <section class="ad-card">
+                        <h2>School, health and admission</h2>
+                        <div class="ad-two">
+                            <label>School name <input name="school" maxlength="150" value="<?= e($cForm['school']) ?>"></label>
+                            <label>Education level
+                                <select name="level">
+                                    <option value="">Select</option>
+                                    <?php foreach ($levels as $lvl): ?>
+                                        <option value="<?= e($lvl) ?>" <?= $cForm['level'] === $lvl ? 'selected' : '' ?>><?= e($lvl) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                            <label>Parent status
+                                <select name="parent_status">
+                                    <option value="">Select</option>
+                                    <?php foreach ($parentStatuses as $ps): ?>
+                                        <option value="<?= e($ps) ?>" <?= $cForm['parent_status'] === $ps ? 'selected' : '' ?>><?= e($ps) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                            <label>Admission date <input type="date" name="admission_date" value="<?= e($cForm['admission_date']) ?>" required></label>
+                        </div>
+                        <label>Health notes <input name="health" value="<?= e($cForm['health']) ?>" placeholder="Allergies, medication, conditions"></label>
+                        <div class="ad-photo">
+                            <span id="photo-label">Child photo (optional)</span>
+                            <input type="file" name="photo" accept="image/*" id="photo" hidden>
+                            <button type="button" class="ad-btn" onclick="document.getElementById('photo').click()">Upload photo</button>
+                        </div>
+                    </section>
+                    <div class="ad-actions">
+                        <a class="ad-btn" href="<?= $page === 'add' ? 'admission.php' : '?page=account&amp;app=' . $appId ?>"><?= $page === 'add' ? 'Cancel' : 'Back' ?></a>
+                        <button class="ad-btn blue"><?= $page === 'add' ? 'Save child' : 'Next: check details' ?></button>
+                    </div>
+                </form>
+
+            <?php elseif ($page === 'check' && $app && !empty($savedGuardian) && !empty($savedChild)): ?>
+
                 <section class="ad-card">
                     <h2>Guardian</h2>
-                    <label>Full name <input name="name" maxlength="100" value="<?= e($gForm['name']) ?>" required></label>
-                    <div class="ad-two">
-                        <label>IC number <input name="ic" maxlength="14" placeholder="e.g. 900215045124" value="<?= e($gForm['ic']) ?>" required></label>
-                        <label>Phone <input name="phone" maxlength="15" value="<?= e($gForm['phone']) ?>" required></label>
-                    </div>
-                    <label>Email (used to log in) <input type="email" name="email" maxlength="100" value="<?= e($gForm['email']) ?>" required></label>
-                    <label>Address <input name="address" value="<?= e($gForm['address']) ?>" placeholder="House number, street, town, postcode"></label>
-                </section>
-                <section class="ad-card">
-                    <h2>Temporary password</h2>
-                    <div class="ad-password">
-                        <label>Password <input id="password" name="password" value="<?= e($gForm['password']) ?>" readonly></label>
-                    </div>
-                    <p class="ad-muted">The guardian must change it at first login.</p>
-                </section>
-                <div class="ad-actions">
-                    <a class="ad-btn" href="admission.php">Cancel</a>
-                    <button class="ad-btn blue">Next: child details</button>
-                </div>
-            </form>
-
-        <?php elseif (($page === 'child' || $page === 'add') && $app): ?>
-
-            <form method="post" enctype="multipart/form-data" action="?page=<?= e($page) ?>&amp;app=<?= $appId ?>">
-                <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
-                <input type="hidden" name="action" value="<?= $page === 'add' ? 'add_child' : 'save_child' ?>">
-                <section class="ad-card">
-                    <h2>About the child</h2>
-                    <label>Full name <input name="child_name" maxlength="100" value="<?= e($cForm['child_name']) ?>" required></label>
-                    <div class="ad-two">
-                        <label>Birth certificate number <input name="cert" maxlength="20" value="<?= e($cForm['cert']) ?>" required></label>
-                        <label>Date of birth <input type="date" name="dob" value="<?= e($cForm['dob']) ?>" required></label>
-                        <label>Gender
-                            <select name="gender" required>
-                                <option value="">Select</option>
-                                <?php foreach ($genders as $val => $label): ?>
-                                    <option value="<?= e($val) ?>" <?= $cForm['gender'] === $val ? 'selected' : '' ?>><?= e($label) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-                        <label>Relationship to guardian <input name="relationship" maxlength="50" value="<?= e($cForm['relationship']) ?>" placeholder="For example, mother"></label>
-                    </div>
-                </section>
-                <section class="ad-card">
-                    <h2>School, health and admission</h2>
-                    <div class="ad-two">
-                        <label>School name <input name="school" maxlength="150" value="<?= e($cForm['school']) ?>"></label>
-                        <label>Education level
-                            <select name="level">
-                                <option value="">Select</option>
-                                <?php foreach ($levels as $lvl): ?>
-                                    <option value="<?= e($lvl) ?>" <?= $cForm['level'] === $lvl ? 'selected' : '' ?>><?= e($lvl) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-                        <label>Parent status
-                            <select name="parent_status">
-                                <option value="">Select</option>
-                                <?php foreach ($parentStatuses as $ps): ?>
-                                    <option value="<?= e($ps) ?>" <?= $cForm['parent_status'] === $ps ? 'selected' : '' ?>><?= e($ps) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-                        <label>Admission date <input type="date" name="admission_date" value="<?= e($cForm['admission_date']) ?>" required></label>
-                    </div>
-                    <label>Health notes <input name="health" value="<?= e($cForm['health']) ?>" placeholder="Allergies, medication, conditions"></label>
-                    <div class="ad-photo">
-                        <span id="photo-label">Child photo (optional)</span>
-                        <input type="file" name="photo" accept="image/*" id="photo" hidden>
-                        <button type="button" class="ad-btn" onclick="document.getElementById('photo').click()">Upload photo</button>
-                    </div>
-                </section>
-                <div class="ad-actions">
-                    <a class="ad-btn" href="<?= $page === 'add' ? 'admission.php' : '?page=account&amp;app=' . $appId ?>"><?= $page === 'add' ? 'Cancel' : 'Back' ?></a>
-                    <button class="ad-btn blue"><?= $page === 'add' ? 'Save child' : 'Next: check details' ?></button>
-                </div>
-            </form>
-
-        <?php elseif ($page === 'check' && $app && !empty($savedGuardian) && !empty($savedChild)): ?>
-
-            <section class="ad-card">
-                <h2>Guardian</h2>
-                <div class="ad-two ad-info">
-                    <p>Full name <strong><?= e($savedGuardian['name']) ?></strong></p>
-                    <p>IC number <strong><?= e($savedGuardian['ic']) ?></strong></p>
-                    <p>Email <strong><?= e($savedGuardian['email']) ?></strong></p>
-                    <p>Phone <strong><?= e($savedGuardian['phone'] !== '' ? $savedGuardian['phone'] : '-') ?></strong></p>
-                </div>
-                <a class="ad-btn" href="?page=account&amp;app=<?= $appId ?>">Edit guardian</a>
-            </section>
-            <section class="ad-card">
-                <h2>Child</h2>
-                <div class="ad-two ad-info">
-                    <p>Full name <strong><?= e($savedChild['child_name']) ?></strong></p>
-                    <p>Date of birth <strong><?= e(date('d/m/Y', strtotime($savedChild['dob']))) ?></strong></p>
-                    <p>Birth certificate <strong><?= e($savedChild['cert']) ?></strong></p>
-                    <p>Admission date <strong><?= e(date('d/m/Y', strtotime($savedChild['admission_date']))) ?></strong></p>
-                </div>
-                <a class="ad-btn" href="?page=child&amp;app=<?= $appId ?>">Edit child</a>
-            </section>
-            <form method="post" action="?page=check&amp;app=<?= $appId ?>" class="ad-actions">
-                <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
-                <input type="hidden" name="action" value="create_account">
-                <a class="ad-btn" href="?page=child&amp;app=<?= $appId ?>">Back</a>
-                <button class="ad-btn blue">Create account</button>
-            </form>
-
-        <?php elseif ($page === 'created'): ?>
-
-            <?php if ($created): ?>
-                <p class="ad-alert"><?= e($created['guardian_name']) ?> is now a guardian, and <?= e($created['child_name']) ?> is added under their account.</p>
-                <section class="ad-card">
-                    <h2>Login details</h2>
                     <div class="ad-two ad-info">
-                        <p>Email <strong><?= e($created['email']) ?></strong></p>
-                        <p>Temporary password <strong><?= e($created['password']) ?></strong></p>
+                        <p>Full name <strong><?= e($savedGuardian['name']) ?></strong></p>
+                        <p>IC number <strong><?= e($savedGuardian['ic']) ?></strong></p>
+                        <p>Email <strong><?= e($savedGuardian['email']) ?></strong></p>
+                        <p>Phone <strong><?= e($savedGuardian['phone'] !== '' ? $savedGuardian['phone'] : '-') ?></strong></p>
                     </div>
-                    <p class="ad-text">This is the default password. It must be changed at first login.</p>
-                    <button type="button" class="ad-btn" id="copy">Copy details</button>
-                    <button type="button" class="ad-btn" id="download">Download login slip</button>
+                    <a class="ad-btn" href="?page=account&amp;app=<?= $appId ?>">Edit guardian</a>
                 </section>
-                <div class="ad-actions">
-                    <a class="ad-btn" href="admission.php">Back to admissions</a>
-                    <a class="ad-btn blue" href="?page=profile&amp;id=<?= (int) $created['guardian_id'] ?>">Open guardian profile</a>
-                </div>
-            <?php else: ?>
                 <section class="ad-card">
-                    <p class="ad-muted">No new login slip to display. Temporary passwords are shown only once right after creating an account.</p>
+                    <h2>Child</h2>
+                    <div class="ad-two ad-info">
+                        <p>Full name <strong><?= e($savedChild['child_name']) ?></strong></p>
+                        <p>Date of birth <strong><?= e(date('d/m/Y', strtotime($savedChild['dob']))) ?></strong></p>
+                        <p>Birth certificate <strong><?= e($savedChild['cert']) ?></strong></p>
+                        <p>Admission date <strong><?= e(date('d/m/Y', strtotime($savedChild['admission_date']))) ?></strong></p>
+                    </div>
+                    <a class="ad-btn" href="?page=child&amp;app=<?= $appId ?>">Edit child</a>
+                </section>
+                <form method="post" action="?page=check&amp;app=<?= $appId ?>" class="ad-actions">
+                    <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
+                    <input type="hidden" name="action" value="create_account">
+                    <a class="ad-btn" href="?page=child&amp;app=<?= $appId ?>">Back</a>
+                    <button class="ad-btn blue">Create account</button>
+                </form>
+
+            <?php elseif ($page === 'created'): ?>
+
+                <?php if ($created): ?>
+                    <p class="ad-alert"><?= e($created['guardian_name']) ?> is now a guardian, and <?= e($created['child_name']) ?> is added under their account.</p>
+                    <section class="ad-card">
+                        <h2>Login details</h2>
+                        <div class="ad-two ad-info">
+                            <p>Email <strong><?= e($created['email']) ?></strong></p>
+                            <p>Temporary password <strong><?= e($created['password']) ?></strong></p>
+                        </div>
+                        <p class="ad-text">This is the default password. It must be changed at first login.</p>
+                        <button type="button" class="ad-btn" id="copy">Copy details</button>
+                        <button type="button" class="ad-btn" id="download">Download login slip</button>
+                    </section>
+                    <div class="ad-actions">
+                        <a class="ad-btn" href="admission.php">Back to admissions</a>
+                        <a class="ad-btn blue" href="?page=profile&amp;id=<?= (int) $created['guardian_id'] ?>">Open guardian profile</a>
+                    </div>
+                <?php else: ?>
+                    <section class="ad-card">
+                        <p class="ad-muted">No new login slip to display. Temporary passwords are shown only once right after creating an account.</p>
+                        <a class="ad-btn blue" href="admission.php">Back to admissions</a>
+                    </section>
+                <?php endif; ?>
+
+            <?php elseif ($page === 'profile' && $guardian): ?>
+
+                <?php if ($added): ?>
+                    <p class="ad-alert"><?= e($addedName !== '' ? $addedName : 'The child') ?> has been added. The login stays the same.</p>
+                <?php endif; ?>
+                <section class="ad-card">
+                    <h2><?= e($guardian['full_name']) ?></h2>
+                    <div class="ad-two ad-info">
+                        <p>IC number <strong><?= e($guardian['ic_number']) ?></strong></p>
+                        <p>Phone <strong><?= e($guardian['phone'] ?? '-') ?></strong></p>
+                        <p>Email <strong><?= e($guardian['email']) ?></strong></p>
+                        <p>Account <strong><?= e(($guardian['status'] ?? 'active') === 'active' ? 'Active' : 'Deactivated') ?></strong></p>
+                    </div>
+                </section>
+                <section class="ad-card">
+                    <h2>Children</h2>
+                    <?php if (!empty($guardianChildren)): ?>
+                        <?php foreach ($guardianChildren as $c): ?>
+                            <?php
+                            $dobText    = !empty($c['dob']) ? date('d/m/Y', strtotime($c['dob'])) : '-';
+                            $statusText = ($c['residency_status'] ?? 'current') === 'current' ? 'Current resident' : 'Left the orphanage';
+                            $justAdded  = $added && $addedName !== '' && $c['full_name'] === $addedName;
+                            ?>
+                            <div class="ad-row">
+                                <div>
+                                    <strong><?= e($c['full_name']) ?></strong>
+                                    <span>Born <?= e($dobText) ?>. <?= e($statusText) ?>.<?= $justAdded ? ' Just added' : '' ?></span>
+                                </div>
+                                <a class="ad-btn" href="guardians.php?id=<?= (int) $guardian['user_id'] ?>">View</a>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p class="ad-muted">No children linked to this guardian yet.</p>
+                    <?php endif; ?>
+                </section>
+
+            <?php else: ?>
+
+                <section class="ad-card">
+                    <p class="ad-muted">Please return to the admissions list to select an application or guardian.</p>
                     <a class="ad-btn blue" href="admission.php">Back to admissions</a>
                 </section>
+
             <?php endif; ?>
 
-        <?php elseif ($page === 'profile' && $guardian): ?>
+        </main>
+    </div>
 
-            <?php if ($added): ?>
-                <p class="ad-alert"><?= e($addedName !== '' ? $addedName : 'The child') ?> has been added. The login stays the same.</p>
-            <?php endif; ?>
-            <section class="ad-card">
-                <h2><?= e($guardian['full_name']) ?></h2>
-                <div class="ad-two ad-info">
-                    <p>IC number <strong><?= e($guardian['ic_number']) ?></strong></p>
-                    <p>Phone <strong><?= e($guardian['phone'] ?? '-') ?></strong></p>
-                    <p>Email <strong><?= e($guardian['email']) ?></strong></p>
-                    <p>Account <strong><?= e(($guardian['status'] ?? 'active') === 'active' ? 'Active' : 'Deactivated') ?></strong></p>
-                </div>
-            </section>
-            <section class="ad-card">
-                <h2>Children</h2>
-                <?php if (!empty($guardianChildren)): ?>
-                    <?php foreach ($guardianChildren as $c): ?>
-                        <?php
-                        $dobText    = !empty($c['dob']) ? date('d/m/Y', strtotime($c['dob'])) : '-';
-                        $statusText = ($c['residency_status'] ?? 'current') === 'current' ? 'Current resident' : 'Left the orphanage';
-                        $justAdded  = $added && $addedName !== '' && $c['full_name'] === $addedName;
-                        ?>
-                        <div class="ad-row">
-                            <div>
-                                <strong><?= e($c['full_name']) ?></strong>
-                                <span>Born <?= e($dobText) ?>. <?= e($statusText) ?>.<?= $justAdded ? ' Just added' : '' ?></span>
-                            </div>
-                            <a class="ad-btn" href="guardians.php?id=<?= (int) $guardian['user_id'] ?>">View</a>
-                        </div>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <p class="ad-muted">No children linked to this guardian yet.</p>
-                <?php endif; ?>
-            </section>
-
-        <?php else: ?>
-
-            <section class="ad-card">
-                <p class="ad-muted">Please return to the admissions list to select an application or guardian.</p>
-                <a class="ad-btn blue" href="admission.php">Back to admissions</a>
-            </section>
-
-        <?php endif; ?>
-
-    </main>
-</div>
-
-<script>
-const search = document.getElementById('search');
-if (search) {
-    search.oninput = () => {
-        const words = search.value.trim().toLowerCase();
-        let found = 0;
-        document.querySelectorAll('.ad-family').forEach(row => {
-            const match = row.dataset.search.toLowerCase().includes(words);
-            row.style.display = match ? '' : 'none';
-            if (match) found++;
-        });
-        document.getElementById('no-result').hidden = found > 0;
-    };
-}
-
-const photo = document.getElementById('photo');
-if (photo) {
-    photo.onchange = () => {
-        const label = document.getElementById('photo-label');
-        if (photo.files.length > 0 && label) {
-            label.textContent = photo.files[0].name;
+    <script>
+        const search = document.getElementById('search');
+        if (search) {
+            search.oninput = () => {
+                const words = search.value.trim().toLowerCase();
+                let found = 0;
+                document.querySelectorAll('.ad-family').forEach(row => {
+                    const match = row.dataset.search.toLowerCase().includes(words);
+                    row.style.display = match ? '' : 'none';
+                    if (match) found++;
+                });
+                document.getElementById('no-result').hidden = found > 0;
+            };
         }
-    };
-}
 
-const copy = document.getElementById('copy');
-if (copy) {
-    const slip = <?= json_encode($created ? ('Email: ' . $created['email'] . "\nTemporary password: " . $created['password']) : '', JSON_HEX_TAG) ?>;
-    copy.onclick = () => navigator.clipboard.writeText(slip).then(() => copy.textContent = 'Copied');
-    document.getElementById('download').onclick = () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([slip], { type: 'text/plain' }));
-        a.download = 'login-slip.txt';
-        a.click();
-    };
-}
-</script>
+        const photo = document.getElementById('photo');
+        if (photo) {
+            photo.onchange = () => {
+                const label = document.getElementById('photo-label');
+                if (photo.files.length > 0 && label) {
+                    label.textContent = photo.files[0].name;
+                }
+            };
+        }
+
+        const copy = document.getElementById('copy');
+        if (copy) {
+            const slip = <?= json_encode($created ? ('Email: ' . $created['email'] . "\nTemporary password: " . $created['password']) : '', JSON_HEX_TAG) ?>;
+            copy.onclick = () => navigator.clipboard.writeText(slip).then(() => copy.textContent = 'Copied');
+            document.getElementById('download').onclick = () => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([slip], {
+                    type: 'text/plain'
+                }));
+                a.download = 'login-slip.txt';
+                a.click();
+            };
+        }
+    </script>
 </body>
 
 </html>
-
